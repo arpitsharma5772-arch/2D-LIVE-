@@ -1,0 +1,1609 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#075e54">
+<title>IndianChat 🇮🇳</title>
+<style>
+:root{--green:#075e54;--light:#128c7e;--bg:#f5f7f6;--ink:#182321;--muted:#667572;--line:#e7ecea}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;min-height:100%;margin:0;padding:0}
+html{overflow-x:hidden}
+body{min-height:100vh;min-height:100dvh;background:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);overflow-x:hidden}
+/* Force the chat shell to occupy the actual browser viewport, even if a parent/theme constrains normal flow. */
+body>#home.app{position:fixed!important;inset:0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;width:100vw!important;max-width:100vw!important;min-width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;min-height:100dvh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;transform:none!important;left:0!important;right:0!important;background:#fff;box-shadow:none!important;overflow:hidden!important}
+#home.app>header,#home.app>.content,#home.app>.search,#home.app>.bottomnav{display:block; width:100%!important;max-width:100vw!important;min-width:0!important;flex-shrink:0}
+#home.app>.content{display:block;flex:1 1 auto;min-height:0;overflow:auto}
+#home.app .bottomnote{flex-shrink:0}
+@supports(height:100dvh){#home.app{height:100dvh!important}}
+
+header{background:var(--green);color:white;padding:17px 16px 0;position:relative;z-index:5}
+.menu-pop{display:none;position:absolute;right:8px;top:58px;width:min(290px,82vw);background:#fff;color:#182321;border-radius:12px;box-shadow:0 8px 28px #0003;z-index:20;padding:6px 0;max-height:78vh;overflow:auto}
+.menu-pop.open{display:block}.menu-item{padding:13px 18px;font-size:15px;cursor:pointer}.menu-item:active{background:#eef5f2}
+.bottomnav{height:68px;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);flex:none;padding-bottom:env(safe-area-inset-bottom)}
+.navitem{border:0;background:#fff;color:#52615d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:650}.navitem .navico{font-size:21px}.navitem.active{color:var(--green)}.navitem.active .navico{background:#d8f5e2;border-radius:20px;padding:2px 17px}
+#home.app .bottomnote{display:none!important}
+#home.app>.bottomnav{display:grid!important;width:100%!important;max-width:100vw!important;flex-shrink:0}
+
+.top{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px}.brand{font-size:23px;font-weight:750;letter-spacing:.2px}.actions{display:flex;gap:18px;font-size:20px}
+.tabs{display:none!important}
+.tab{padding:12px 3px;color:#c8e6e1;border-bottom:3px solid transparent}.tab.active{color:white;border-color:#fff}
+.search{padding:12px 14px;background:#fff}.search input{width:100%;border:0;outline:0;background:#f1f4f3;border-radius:24px;padding:12px 16px;font-size:15px}
+.content{flex:1;overflow:auto;background:#fff}.section-title{padding:15px 16px 8px;color:var(--green);font-weight:700;font-size:14px}
+.chat{display:flex;align-items:center;padding:12px 16px;gap:12px;border-bottom:1px solid var(--line);cursor:pointer}
+.avatar{width:49px;height:49px;border-radius:50%;background:#d8eee9;color:var(--green);display:grid;place-items:center;font-weight:750;font-size:18px;flex:none}
+.chatmain{min-width:0;flex:1}.name{font-weight:650;font-size:16px}.preview{color:var(--muted);font-size:13px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:11px;color:var(--muted);text-align:right}.unread{background:#20a56b;color:white;border-radius:20px;padding:2px 7px;margin-top:6px;display:inline-block}
+.fab{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));right:max(20px,env(safe-area-inset-right));width:57px;height:57px;border:0;border-radius:18px;background:#18a879;color:#fff;font-size:25px;box-shadow:0 5px 16px #0003}
+.panel{padding:18px 16px}.empty{padding:42px 22px;text-align:center;color:var(--muted)}.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:7px}
+.setting{padding:16px;border-bottom:1px solid var(--line)}.setting small{display:block;color:var(--muted);margin-top:4px}
+.bottomnote{padding:12px;text-align:center;color:#8a9693;font-size:11px;border-top:1px solid var(--line)}
+#chatView{display:none;position:fixed;inset:0;width:100%;height:100vh;height:100dvh;background:#efeae2;z-index:50;max-width:none;margin:0;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.chathead{background:var(--green);color:white;padding:13px;display:flex;align-items:center;gap:12px}.back{font-size:23px;border:0;background:none;color:white}
+.messages{flex:1;padding:18px;overflow:auto}.bubble{max-width:82%;padding:10px 12px;border-radius:12px;background:white;margin:8px 0;font-size:14px;position:relative;overflow-wrap:anywhere}.mine{background:#d9fdd3;margin-left:auto}.bubble-text{white-space:pre-wrap}.msg-status{display:inline-block;margin-left:8px;font-size:12px;letter-spacing:-2px;color:#7d8985;white-space:nowrap}.msg-status.read{color:#168bdb}.chat-time{font-size:11px;color:var(--muted);text-align:right;white-space:nowrap}.chat-last{display:flex;align-items:center;gap:4px}.chat-tick{font-size:12px;letter-spacing:-2px;color:#7d8985}.chat-tick.read{color:#168bdb}
+.ic-blocked-chat-note-inline{max-width:90%;margin:12px auto;background:#20292b;color:#b8c0c2;border-radius:8px;text-align:center;padding:10px 12px;font-size:14px}.ic-blocked-chat-footer{background:#0b1113;color:#fff;flex:none;padding:12px 10px calc(12px + env(safe-area-inset-bottom));}.ic-blocked-chat-note{background:#20292b;color:#b8c0c2;text-align:center;border-radius:8px;padding:12px 10px;margin:0 auto 10px;max-width:95%;font-size:14px}.ic-blocked-chat-actions{display:flex;align-items:center;justify-content:space-around;gap:8px}.ic-blocked-chat-actions button{border:0;background:transparent;color:#25bd75;font-size:15px;font-weight:700;padding:10px 8px}.ic-blocked-chat-actions .ic-delete-chat-placeholder{color:#ef536c;opacity:.9}.ic-blocked-chat-actions button:disabled{cursor:default;opacity:.85}
+.sendbar{display:flex;align-items:center;gap:7px;padding:10px;background:#f7f7f7;flex:none}.sendbar input{flex:1;min-width:0;border:0;border-radius:22px;padding:13px 14px;font-size:15px;background:#fff;outline:none}.sendbar button{border:0;border-radius:50%;width:44px;height:44px;flex:none;background:var(--light);color:white;font-size:20px;display:grid;place-items:center}.sendbar .media-tool{background:transparent;color:#64736f;font-size:22px;width:38px}.sendbar .mic-tool.recording{background:#d93025;color:#fff;animation:icPulse 1s infinite}.ic-media-menu{display:none;position:absolute;bottom:75px;left:12px;z-index:80;background:#fff;border-radius:16px;padding:8px;box-shadow:0 5px 24px #0003;min-width:190px}.ic-media-menu.open{display:block}.ic-media-menu button{display:block;width:100%;border:0;background:#fff;text-align:left;padding:12px;color:#182321;font-size:15px;border-radius:10px}.ic-media-menu button:active{background:#edf5f2}.ic-recording-label{display:none;background:#fff4f2;color:#b3261e;padding:6px 14px;font-size:13px}.ic-recording-label.show{display:block}.ic-msg-media{display:block;max-width:min(68vw,360px);max-height:360px;border-radius:10px;margin:3px 0;object-fit:contain}.ic-msg-audio{display:block;width:min(68vw,300px);max-width:100%;height:42px;margin:5px 0}.ic-file-caption{font-size:13px;white-space:pre-wrap;margin-top:4px}.ic-longpress-hint{font-size:10px;color:#667572;text-align:right;margin-top:3px}@keyframes icPulse{50%{opacity:.55}}
+
+/* Final mobile viewport override: app must never be a centered 420px card. */
+html,body{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important;overflow-x:hidden!important}
+body>#home.app{box-sizing:border-box!important}
+#home.app>header,#home.app>.search,#home.app>.content,#home.app>.bottomnav{box-sizing:border-box!important;width:100%!important;max-width:100%!important}
+#home.app>.content{flex:1 1 0!important;min-height:0!important}
+#home.app>.bottomnav{height:76px!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#home.app>.fab{right:18px!important;bottom:calc(88px + env(safe-area-inset-bottom))!important}
+.ic-status-mode>header{background:#111a18!important}.ic-status-mode>header .brand{font-size:22px!important}.ic-status-mode>header .actions{gap:20px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style id="ic-inapp-feedback-style">
+#icAppToast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,18px);opacity:0;pointer-events:none;z-index:200000;background:#202c2a;color:#fff;padding:13px 18px;border-radius:24px;box-shadow:0 5px 24px #0004;font-size:14px;max-width:calc(100vw - 36px);text-align:center;transition:opacity .2s,transform .2s}
+#icAppToast.show{opacity:1;transform:translate(-50%,0)}
+#icAppDialog{position:fixed;inset:0;z-index:200001;background:#0008;display:none;align-items:center;justify-content:center;padding:24px;font-family:inherit}
+#icAppDialog.open{display:flex}#icAppDialog .ic-dialog-card{width:100%;max-width:360px;background:#fff;border-radius:18px;padding:20px;color:#182321;box-shadow:0 12px 40px #0004}
+#icAppDialog h3{margin:0 0 12px;font-size:18px}#icAppDialog input{width:100%;border:1px solid #d6dfdc;border-radius:10px;padding:13px;font:inherit;outline-color:#128c7e}#icAppDialog .ic-dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}#icAppDialog button{border:0;border-radius:20px;padding:10px 17px;background:#eaf2ef;color:#075e54;font-weight:700}#icAppDialog button.primary{background:#075e54;color:#fff}
+</style>
+<div id="icAppToast" role="status" aria-live="polite"></div><div id="icAppDialog"></div>
+<script>
+let icToastTimer;function icAppToast(message){const el=document.getElementById('icAppToast');if(!el)return;el.textContent=message;el.classList.add('show');clearTimeout(icToastTimer);icToastTimer=setTimeout(()=>el.classList.remove('show'),2600);}
+function icAppAsk(title,placeholder='',initial=''){return new Promise(resolve=>{const box=document.getElementById('icAppDialog');box.innerHTML='';const card=document.createElement('div');card.className='ic-dialog-card';const h=document.createElement('h3');h.textContent=title;const input=document.createElement('input');input.placeholder=placeholder;input.value=initial;const actions=document.createElement('div');actions.className='ic-dialog-actions';const cancel=document.createElement('button');cancel.textContent='Cancel';const ok=document.createElement('button');ok.className='primary';ok.textContent='Done';const finish=value=>{box.classList.remove('open');resolve(value)};cancel.onclick=()=>finish(null);ok.onclick=()=>finish(input.value);actions.append(cancel,ok);card.append(h,input,actions);box.append(card);box.classList.add('open');setTimeout(()=>input.focus(),80);input.addEventListener('keydown',e=>{if(e.key==='Enter')finish(input.value);if(e.key==='Escape')finish(null)});});}
+function icAppConfirm(message){return new Promise(resolve=>{const box=document.getElementById('icAppDialog');box.innerHTML='';const card=document.createElement('div');card.className='ic-dialog-card';const h=document.createElement('h3');h.textContent=message;const actions=document.createElement('div');actions.className='ic-dialog-actions';const no=document.createElement('button');no.textContent='Cancel';const yes=document.createElement('button');yes.className='primary';yes.textContent='Delete';const done=v=>{box.classList.remove('open');resolve(v)};no.onclick=()=>done(false);yes.onclick=()=>done(true);actions.append(no,yes);card.append(h,actions);box.append(card);box.classList.add('open');});}
+</script>
+<script>
+function closeStoryPicker(){document.getElementById('icStoryPicker')?.classList.remove('open')}
+let icSelectedStoryAudience='contacts';
+function openStatusAudience(){document.getElementById('icAudiencePicker')?.classList.add('open')}
+function closeStatusAudience(){document.getElementById('icAudiencePicker')?.classList.remove('open')}
+function selectStatusAudience(btn){icSelectedStoryAudience=btn.dataset.audience;document.querySelectorAll('.ic-audience-option').forEach(x=>{x.classList.toggle('selected',x===btn);const mark=x.querySelector('i');if(mark)mark.textContent=x===btn?'●':'○';});}
+function openStoryMusicInfo(){closeStoryPicker();icAppToast('Music option video editor mein available hai. Pehle video chunein.');}
+function openStoryLayoutInfo(){closeStoryPicker();icAppToast('Layout feature agle update mein add hoga.');}
+function openStoryVoiceInfo(){closeStoryPicker();icAppToast('Voice status recording agle update mein add hogi.');}
+async function chooseStoryText(){closeStoryPicker();const body=await icAppAsk('Text status लिखें','अपना status लिखें');if(body&&body.trim())await publishStory({body:body.trim(),media_url:null,media_type:'text'});}
+function chooseStoryGallery(){
+ closeStoryPicker();const inp=document.createElement('input');inp.type='file';inp.accept='image/*,video/*';inp.multiple=true;inp.onchange=async()=>{const files=Array.from(inp.files||[]);if(!files.length)return;if(files.some(f=>f.size>50*1024*1024)){icAppToast('Har photo/video 50 MB se chhoti honi chahiye.');return;}for(const f of files){if(f.type.startsWith('video/')){try{const d=await icGetVideoDuration(f);if(d>180){icAppToast('3 minute se lambi video story mein nahi daal sakte.');return;}}catch(e){icAppToast('Video duration check nahi ho paya.');return;}}}if(window.icOpenStoryMedia){window.icOpenStoryMedia(files);return;}icAppToast('Story editor load nahi hua.');};inp.click();
+}
+function icGetVideoDuration(file){return new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>{const d=v.duration;URL.revokeObjectURL(u);resolve(d)};v.onerror=()=>{URL.revokeObjectURL(u);reject(Error('metadata'))};v.src=u;});}
+function openMyLatestStory(){const mine=(icStories||[]).filter(x=>x.user_id===indianChatCurrentUserId).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));if(!mine.length){createStory();return;}viewStory(mine,0);}
+</script>
+<style>
+.oauth-screen{position:fixed;inset:0;width:100vw;min-height:100vh;min-height:100dvh;z-index:30;background:#f5f7f6;display:flex;align-items:center;justify-content:center;padding:22px}
+.oauth-card{width:100%;max-width:420px;background:#fff;border-radius:22px;padding:28px 22px;box-shadow:0 12px 40px #0001;text-align:center}
+.oauth-logo{width:68px;height:68px;border-radius:21px;background:#075e54;color:#fff;display:grid;place-items:center;font-size:31px;margin:0 auto 14px}
+.oauth-card h1{margin:0;color:#075e54;font-size:28px}.oauth-card p{color:#667572;font-size:14px;line-height:1.5}
+.oauth-btn{width:100%;border:1px solid #dce5e2;background:#fff;border-radius:12px;padding:14px;margin-top:12px;font-size:15px;font-weight:700;color:#182321;display:flex;align-items:center;justify-content:center;gap:12px}
+.oauth-btn:disabled{opacity:.55}.oauth-msg{min-height:22px;font-size:13px!important;color:#b3261e!important}
+</style>
+
+<style id="indianchat-true-viewport-fix">
+/* Final override: remove every desktop/card width constraint and fill the phone viewport. */
+html, body { width:100% !important; height:100% !important; min-height:100% !important; margin:0 !important; padding:0 !important; overflow:hidden !important; }
+body { position:relative !important; display:block !important; }
+body #home.app { position:fixed !important; inset:0 !important; left:0 !important; top:0 !important; right:0 !important; bottom:0 !important; width:100% !important; min-width:0 !important; max-width:none !important; height:100% !important; min-height:0 !important; max-height:none !important; margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; transform:none !important; box-shadow:none !important; display:flex !important; flex-direction:column !important; align-items:stretch !important; justify-content:flex-start !important; overflow:hidden !important; }
+body #home.app > header, body #home.app > .search, body #home.app > .content, body #home.app > .bottomnav { width:100% !important; min-width:0 !important; max-width:none !important; margin-left:0 !important; margin-right:0 !important; }
+body #home.app > .content { flex:1 1 0 !important; min-height:0 !important; overflow-y:auto !important; }
+body #home.app > .bottomnav { flex:0 0 calc(68px + env(safe-area-inset-bottom)) !important; height:calc(68px + env(safe-area-inset-bottom)) !important; padding-bottom:env(safe-area-inset-bottom) !important; }
+body #home.app > .fab { position:fixed !important; right:18px !important; bottom:calc(84px + env(safe-area-inset-bottom)) !important; }
+body #chatView { width:100% !important; max-width:none !important; height:100% !important; min-height:0 !important; }
+.oauth-screen { width:100% !important; height:100% !important; min-height:100% !important; }
+</style>
+
+<style id="indianchat-feature-styles">
+.profile-photo{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#d8eee9;display:block}
+.feature-btn{border:0;border-radius:10px;background:#128c7e;color:#fff;padding:10px 13px;font-weight:700;margin:5px 5px 5px 0}
+.feature-input{width:100%;padding:12px;border:1px solid #dce5e2;border-radius:10px;margin:6px 0 12px;font:inherit}
+.feature-label{font-size:13px;color:#53635f;font-weight:650;display:block;margin-top:10px}
+.feature-overlay{display:none;position:fixed;inset:0;z-index:90;background:#fff;overflow:auto;padding:18px}
+.feature-overlay.open{display:block}
+.feature-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.feature-top button{border:0;background:none;font-size:25px}
+.story-card{display:inline-flex;vertical-align:top;flex-direction:column;align-items:center;width:88px;margin:8px;text-align:center;font-size:12px}
+.story-ring{width:65px;height:65px;border-radius:50%;padding:3px;border:2px solid #16a36d}
+.story-ring img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#typingLine{font-size:11px;color:#d7f4ed;background:var(--green);padding-left:16px}
+
+</style>
+
+<style id="ic-story-picker-style">
+#icStoryPicker{display:none;position:fixed;inset:0;background:#0008;z-index:120;align-items:flex-end;justify-content:center;color:#182321}
+#icStoryPicker.open{display:flex}
+#icStoryPicker .ic-sheet{background:#fff;width:100%;max-width:600px;border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px #0002}
+.ic-sheet-grabber{width:42px;height:4px;border-radius:9px;background:#cbd2cf;margin:2px auto 15px}
+.ic-sheet-title{font-size:19px;font-weight:750;margin-bottom:15px}
+.ic-status-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.ic-status-tools button{border:0;background:#f1f5f3;border-radius:15px;padding:12px 3px;color:#17221f;display:flex;flex-direction:column;align-items:center;gap:7px;font-weight:650}
+.ic-status-tools i{font-style:normal;width:42px;height:42px;border-radius:50%;background:#e0eee8;display:grid;place-items:center;font-size:21px;color:#087f5b}
+.ic-status-tools span{font-size:12px}
+.ic-recent-head{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px}.ic-recent-head button{border:0;background:none;color:#087f5b;font-weight:700}
+.ic-gallery-tile{width:100%;border:0;background:#f5f7f6;border-radius:14px;padding:15px;display:grid;grid-template-columns:48px 1fr;grid-template-rows:auto auto;text-align:left;column-gap:12px;color:#17221f;margin-bottom:8px}
+.ic-gallery-tile span{grid-row:1/3;width:46px;height:46px;border-radius:12px;background:#dff2e8;display:grid;place-items:center;font-size:23px;color:#087f5b}.ic-gallery-tile b{font-size:14px}.ic-gallery-tile small{color:#71807a;margin-top:3px}
+#icStoryPicker .ic-cancel{width:100%;padding:13px;border:0;border-radius:13px;background:#f2f3f3;color:#39433f;text-align:center;font-weight:700}
+.ic-updates-page{min-height:100%;background:#fff;padding-bottom:85px;position:relative}
+.ic-updates-heading{display:none;height:54px;align-items:center;justify-content:space-between;padding:0 17px;font-size:22px;color:#17221f}.ic-updates-heading button{border:0;background:none;font-size:23px;color:#53615b}
+.ic-updates-subhead{padding:14px 17px 7px;font-weight:750;font-size:15px;color:#26332e}
+.ic-my-status{display:flex;align-items:center;gap:13px;padding:9px 16px 14px;border-bottom:1px solid #edf0ee;cursor:pointer}.ic-my-ring{width:58px;height:58px;border-radius:50%;border:2px solid #b7c4be;padding:3px;position:relative;background:#eef3f0;display:grid;place-items:center}.ic-my-ring span{font-size:29px;color:#087f5b}.ic-my-copy{display:flex;flex-direction:column;gap:4px;flex:1}.ic-my-copy b{font-size:15px}.ic-my-copy small{font-size:13px;color:#77837e}.ic-my-status>button{border:0;background:none;font-size:19px;color:#64716b}
+.ic-updates-list{display:flex;flex-direction:column}.ic-updates-list .story-card{width:100%;display:flex;flex-direction:row;align-items:center;gap:13px;margin:0;padding:10px 16px;border-bottom:1px solid #edf0ee;text-align:left;font-size:14px}.ic-updates-list .story-ring{width:53px;height:53px;flex:none}.ic-updates-list .story-card span{font-weight:650;color:#26332e}.ic-updates-empty{padding:24px 18px;text-align:center;color:#87918c;font-size:13px}.ic-status-camera{position:fixed;right:19px;bottom:calc(88px + env(safe-area-inset-bottom));width:54px;height:54px;border:0;border-radius:17px;background:#18a879;color:#fff;font-size:24px;box-shadow:0 4px 14px #0002;z-index:15}
+.ic-audience-overlay{display:none;position:fixed;inset:0;background:#0008;z-index:100001;align-items:flex-end;justify-content:center}.ic-audience-overlay.open{display:flex}.ic-audience-sheet{width:100%;max-width:600px;background:#111a18;color:#fff;border-radius:20px 20px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom))}.ic-audience-sheet>.ic-sheet-grabber{background:#58645f}.ic-audience-sheet> b{display:block;font-size:17px;margin:6px 0 16px}.ic-audience-option{display:flex;align-items:center;gap:14px;width:100%;padding:13px 0;border:0;border-bottom:1px solid #2b3531;background:none;color:#fff;text-align:left}.ic-audience-option>span:first-child{font-size:21px;width:28px}.ic-audience-option>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px}.ic-audience-option small{color:#9daaa4}.ic-audience-option>i{font-style:normal;color:#1fc875}.ic-audience-option.selected>i{font-size:18px}.ic-audience-done{display:block;margin:18px 0 8px auto;border:0;border-radius:22px;background:#20c76a;color:#082817;padding:12px 25px;font-weight:800}.ic-audience-note{display:block;color:#a8b2ad;font-size:11px;line-height:1.4}
+</style>
+
+<style id="ic-newchat-picker-style">
+#icNewChatPicker{display:none;position:fixed;inset:0;background:#0008;z-index:150;align-items:stretch;justify-content:center}
+#icNewChatPicker.open{display:flex}
+#icNewChatPicker .ic-contact-panel{background:#fff;color:#173b34;width:100%;max-width:600px;display:flex;flex-direction:column;padding:18px 16px calc(18px + env(safe-area-inset-bottom));overflow:hidden}
+#icNewChatPicker .ic-contact-head{display:flex;align-items:center;gap:14px;font-size:20px;font-weight:700;padding:6px 0 16px}
+#icNewChatPicker .ic-contact-head button{border:0;background:none;font-size:28px;color:#075e54}
+#icNewChatPicker .ic-contact-search{width:100%;padding:14px;border:0;border-radius:12px;background:#f0f3f2;font-size:16px;box-sizing:border-box;margin-bottom:12px}
+#icNewChatPicker .ic-contact-actions{display:flex;gap:8px;margin-bottom:12px}
+#icNewChatPicker .ic-contact-actions button{flex:1;border:0;border-radius:12px;padding:13px 8px;background:#e5f4ef;color:#075e54;font-weight:700}
+#icNewChatPicker .ic-contact-list{overflow:auto;flex:1}
+#icNewChatPicker .ic-contact-row{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid #edf0ef}
+#icNewChatPicker .ic-contact-avatar{width:46px;height:46px;border-radius:50%;background:#d9f0e9;color:#075e54;display:grid;place-items:center;font-weight:700}
+#icNewChatPicker .ic-contact-info{flex:1;min-width:0}
+#icNewChatPicker .ic-contact-name{font-weight:700}
+#icNewChatPicker .ic-contact-number{font-size:13px;color:#68736f;margin-top:3px}
+#icNewChatPicker .ic-contact-open{border:0;background:#087f6b;color:white;border-radius:9px;padding:9px 12px}
+#icNewChatPicker .ic-contact-note{font-size:13px;color:#68736f;padding:10px 2px}
+#icNewChatPicker .ic-number-row{display:flex;gap:8px;margin:10px 0}
+#icNewChatPicker .ic-number-row input{flex:1;min-width:0;border:1px solid #ccd7d2;border-radius:10px;padding:12px;font-size:16px}
+#icNewChatPicker .ic-number-row button{border:0;border-radius:10px;background:#087f6b;color:white;padding:0 16px}
+</style>
+
+<style id="ic-multi-story-layout">
+.ic-my-status{cursor:default;gap:13px}.ic-my-status-left{width:66px;flex:none;display:flex;flex-direction:column;align-items:center;gap:5px}.ic-my-ring{width:62px;height:62px;min-width:62px;padding:3px;border:2px solid #c9d2ce;border-radius:50%;background:#e9efec;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;box-sizing:border-box}.ic-my-ring.has-story{border:2px solid #16a36d}.ic-my-ring img,.ic-my-ring video{width:100%;height:100%;object-fit:cover;border-radius:50%;filter:blur(1.15px);transform:scale(1.04)}.ic-my-ring>span{font-size:25px;color:#18a879}.ic-my-add{width:27px;height:27px;margin:0;border:0;border-radius:50%;background:#18a879;color:#fff;font-size:21px;line-height:25px;font-weight:800;box-shadow:0 1px 4px #0002;z-index:1;display:flex;align-items:center;justify-content:center}.ic-my-copy{cursor:pointer}
+</style>
+
+<style id="ic-my-story-ring-final-fix">
+.ic-my-status{align-items:center!important}.ic-my-status-left{width:66px!important;min-width:66px!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:5px!important}.ic-my-ring{position:relative!important;flex:none!important;width:62px!important;height:62px!important;min-width:62px!important;min-height:62px!important;padding:3px!important;overflow:hidden!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#e9efec!important;box-sizing:border-box!important}.ic-my-ring.has-story{border:2px solid #16a36d!important}.ic-my-ring img,.ic-my-ring video{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border-radius:50%!important;filter:blur(1.15px)!important;transform:scale(1.04)!important}.ic-my-ring .ic-my-story-text,.ic-my-ring .ic-my-empty-plus,.ic-my-ring .ic-my-story-fallback{font-size:23px!important;font-weight:800!important;color:#087f5b!important}.ic-my-add{position:relative!important;display:flex!important;flex:none!important;width:27px!important;height:27px!important;min-height:27px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:#18a879!important;color:#fff!important;font-size:21px!important;line-height:27px!important;align-items:center!important;justify-content:center!important;z-index:2!important;cursor:pointer!important}.ic-my-status-left .ic-my-add{order:2!important}
+</style>
+
+<style id="ic-live-calls-style">
+.ic-call-head-actions{margin-left:auto;display:flex;gap:14px}.ic-call-head-actions button{border:0;background:transparent;color:white;font-size:22px;padding:4px}
+#icCallOverlay{display:none;position:fixed;inset:0;z-index:300000;background:#07120f;color:#fff;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(22px + env(safe-area-inset-top)) 20px calc(25px + env(safe-area-inset-bottom))}
+#icCallOverlay.open{display:flex}#icCallOverlay .ic-call-top{text-align:center;z-index:2}#icCallOverlay .ic-call-name{font-size:23px;font-weight:750;margin-top:8px}#icCallOverlay .ic-call-state{color:#c5d6d0;margin-top:7px}
+#icCallRemote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#14211d}#icCallLocal{position:absolute;right:16px;top:calc(18px + env(safe-area-inset-top));width:112px;height:155px;object-fit:cover;border-radius:14px;border:2px solid #fff;z-index:3;background:#26332e;transform:none}
+#icCallOverlay.audio #icCallRemote,#icCallOverlay.audio #icCallLocal{display:none}#icCallRemoteAudio{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}#icCallOverlay.audio .ic-call-avatar{display:grid}
+.ic-call-avatar{display:none;position:absolute;top:34%;width:130px;height:130px;border-radius:50%;background:#176b5b;place-items:center;font-size:55px}
+.ic-call-controls{z-index:4;display:flex;gap:15px;align-items:center;justify-content:center;flex-wrap:wrap}.ic-call-controls button{border:0;border-radius:50%;width:58px;height:58px;background:#263a34;color:#fff;font-size:22px}.ic-call-controls button.end{background:#e53935}
+#icIncomingCall{display:none;position:fixed;inset:0;z-index:300001;background:#07120fee;color:white;align-items:center;justify-content:center;padding:25px;text-align:center}#icIncomingCall.open{display:flex}#icIncomingCall button{border:0;border-radius:30px;padding:15px 22px;margin:8px;font-weight:700;color:white}#icIncomingCall .accept{background:#16a05d}#icIncomingCall .decline{background:#e53935}
+</style></head>
+<body>
+
+<div id="icNewChatPicker">
+ <div class="ic-contact-panel">
+  <div class="ic-contact-head"><button onclick="closeNewChatPicker()">‹</button><span>New chat</span></div>
+  <input id="icContactSearch" class="ic-contact-search" placeholder="Search IndianChat users" oninput="filterNewChatContacts(this.value)">
+  <div class="ic-contact-note" id="icContactNote">IndianChat par registered log yahan live dikhte hain.</div>
+  <div id="icNewChatContactList" class="ic-contact-list"></div>
+ </div>
+</div>
+
+
+<div class="oauth-screen" id="oauthScreen">
+ <div class="oauth-card">
+  <div class="oauth-logo">💬</div>
+  <h1>IndianChat 🇮🇳</h1>
+  <p>Connect India. Chat Together.</p>
+  <button class="oauth-btn" id="googleLoginBtn" onclick="indianChatOAuth('google')"><span style="font-size:20px;color:#4285F4">G</span> Continue with Google</button>
+  <button class="oauth-btn" id="facebookLoginBtn" onclick="indianChatOAuth('facebook')"><span style="font-size:20px;color:#1877F2">f</span> Continue with Facebook</button>
+  <p class="oauth-msg" id="oauthMessage" aria-live="polite"></p>
+  <p style="font-size:11px;color:#8a9693">Sign in securely to use IndianChat.</p>
+ </div>
+</div>
+
+<div class="app" id="home">
+<header><div class="top"><div class="brand" id="icAppBrand">IndianChat 🇮🇳</div><div class="actions"><span title="Payments" onclick="menuAction('Payments')">₹</span><span title="Camera" onclick="menuAction('Camera')">▣</span><span title="Search" onclick="document.getElementById('search').focus()">⌕</span><span title="More" onclick="toggleMenu()">⋮</span></div></div>
+<div class="menu-pop" id="mainMenu">
+ <div class="menu-item" onclick="menuAction('New group')">New group</div><div class="menu-item" onclick="menuAction('New community')">New community</div><div class="menu-item" onclick="menuAction('Broadcast lists')">Broadcast lists</div><div class="menu-item" onclick="menuAction('Linked devices')">Linked devices</div><div class="menu-item" onclick="menuAction('Starred')">Starred</div><div class="menu-item" onclick="menuAction('Payments')">Payments</div><div class="menu-item" onclick="menuAction('Read all')">Read all</div><div class="menu-item" onclick="menuAction('Events')">Events</div><div class="menu-item" onclick="menuAction('Settings')">Settings</div><div class="menu-item" onclick="menuAction('Switch account')">Switch account</div><div class="menu-item" onclick="logoutIndianChat()">↪ Logout</div>
+</div>
+<div class="tabs"><div class="tab active" data-tab="chats" onclick="showTab('chats',this)">CHATS</div><div class="tab" data-tab="status" onclick="showTab('status',this)">UPDATES</div><div class="tab" data-tab="communities" onclick="showTab('communities',this)">COMMUNITIES</div><div class="tab" data-tab="calls" onclick="showTab('calls',this)">CALLS</div></div></header>
+<div class="search" id="searchWrap"><input id="search" placeholder="Search chats or contacts" oninput="filterChats(this.value)"></div>
+<main class="content" id="content">
+<div id="chats">
+<div class="section-title">MESSAGES</div>
+<div id="chatList"></div>
+<div class="empty" id="chatEmpty"><b>Your chats will appear here</b>Jis number par aap message bhejoge ya jahan se message aayega, woh chat yahan dikhegi.</div>
+</div>
+<div id="status" hidden class="ic-updates-page">
+ <div class="ic-updates-heading"><b>Updates</b><button type="button" aria-label="Status privacy" onclick="openStatusAudience()">⌕</button></div>
+ <div class="ic-updates-subhead">Status</div>
+ <div class="ic-my-status"><div class="ic-my-status-left"><button type="button" id="icMyStoryRing" class="ic-my-ring" onclick="openMyLatestStory()" aria-label="Open my story"><span>＋</span></button><button type="button" class="ic-my-add" onclick="createStory()" aria-label="Add another story">＋</button></div><div class="ic-my-copy" onclick="openMyLatestStory()"><b>My status</b><small id="icMyStatusHint">Tap + below to add status update</small></div><button type="button" onclick="openStatusAudience()" aria-label="Status privacy">🔒</button></div>
+ <div class="ic-updates-subhead">Recent updates</div><div id="storyList" class="ic-updates-list"></div>
+ <div class="ic-updates-empty" id="storyEmpty">No recent updates</div>
+ <button class="ic-status-camera" onclick="createStory()" aria-label="Add status">▣</button>
+</div>
+<div id="communities" hidden><div class="section-title">COMMUNITIES</div><div class="chat" onclick="menuAction('New community')"><div class="avatar">👥</div><div class="chatmain"><div class="name">New community</div><div class="preview">Groups ko ek jagah organize karein</div></div></div><div class="empty"><b>Your communities will appear here</b>Community server setup ke baad yahan dikhegi.</div></div>
+<div id="calls" hidden><div class="section-title">CALLS</div><div class="empty"><b>Audio aur video calls</b>Kisi chat ko kholkar upar ☎ audio ya ▣ video button dabayein. Incoming call yahin popup hogi.</div><div id="icCallHistory"></div></div>
+<div id="settings" hidden><div class="setting"><b>Mobile number</b><small>Apna IndianChat mobile number register karein</small><button type="button" onclick="saveMyPhone()" style="margin-top:10px;border:0;border-radius:9px;background:#128c7e;color:#fff;padding:10px 14px;font-weight:700">Register / Change number</button><div id="myPhoneStatus" style="margin-top:7px;font-size:13px;color:#667572"></div></div><div class="setting" onclick="openProfileEditor()">Profile<small>Photo, name and about</small></div><div class="setting" onclick="openChatPreferences()">Chat theme and wallpaper<small>Choose your chat look</small></div><div class="setting" onclick="toggleLastSeenPrivacy()">Last seen privacy<small id="lastSeenPrivacyLabel">Last seen visible</small></div><div class="setting" onclick="openBlockedUsers()"><b>Blocked contacts</b><small>Blocked users ki list aur Unblock option</small></div><div class="setting" onclick="openLegalPage('privacy')"><b>Privacy Policy</b><small>Data collection, use, sharing aur deletion</small></div><div class="setting" onclick="openLegalPage('terms')"><b>Terms & Conditions</b><small>IndianChat use karne ke niyam</small></div><div class="setting" onclick="openSafetyPage()"><b>Safety, Help & Report</b><small>Report a user, complaint aur safety details</small></div><div class="setting" onclick="requestAccountDeletion()"><b>Delete account</b><small>Account aur personal data deletion request</small></div><div class="setting" onclick="openAdminComplaints()" id="icAdminComplaintsSetting" style="display:none"><b>Admin complaints</b><small>User reports aur deletion requests dekhein</small></div><div class="setting">Notifications<small>Message and call alerts</small></div><div class="setting">Chats and backup<small>Chat wallpaper and backup settings</small></div><div class="setting">Linked devices<small>Manage signed-in devices</small></div><div class="setting">Help and about<small>IndianChat</small></div><div class="setting"><button type="button" onclick="logoutIndianChat()" style="border:0;background:#fff;color:#b3261e;font:inherit;font-weight:700;padding:8px 0">↪ Logout</button><small>Is device se apna account sign out karein</small></div></div>
+</main>
+<nav class="bottomnav" aria-label="Main navigation"><button class="navitem active" onclick="navTab('chats',this)"><span class="navico">▣</span>Chats</button><button class="navitem" onclick="navTab('status',this)"><span class="navico">◉</span>Updates</button><button class="navitem" onclick="navTab('communities',this)"><span class="navico">♧</span>Communities</button><button class="navitem" onclick="navTab('calls',this)"><span class="navico">☎</span>Calls</button></nav>
+<button class="fab" id="fab" onclick="newChat()" aria-label="New chat">＋</button>
+</div>
+<div id="chatView"><div class="chathead"><button class="back" onclick="closeChat()">‹</button><div class="avatar" id="chatAvatar">HT</div><div><div id="chatName">Chat</div><small id="peerPresenceLine">Connecting…</small></div><div class="ic-call-head-actions"><button type="button" onclick="openPeerSafetyMenu()" title="Block / Report">⋮</button><button type="button" onclick="startIndianChatCall(false)">☎</button><button type="button" onclick="startIndianChatCall(true)">▣</button></div></div><div id="typingLine"></div><div class="messages" id="messages"><div class="bubble">Welcome to IndianChat 👋</div></div><div id="icBlockedChatFooter" class="ic-blocked-chat-footer" hidden><div class="ic-blocked-chat-note">🔒 You blocked this person. Tap to unblock.</div><div class="ic-blocked-chat-actions"><button type="button" class="ic-delete-chat-placeholder" disabled>▤&nbsp; Delete chat</button><button type="button" onclick="icUnblockPeer(indianChatPeerId)">⊘&nbsp; Unblock</button></div></div><div class="ic-recording-label" id="icRecordingLabel">● Recording voice… دوبारा दबाकर भेजें</div><div class="sendbar"><button class="media-tool" type="button" title="Attach" onclick="toggleIcMediaMenu()">＋</button><input id="messageInput" placeholder="Message" oninput="sendTypingSignal()" onkeydown="if(event.key==='Enter')sendMessage()"><button class="media-tool" type="button" title="Voice message" id="icMicButton" onclick="toggleIcVoiceRecording()">🎤</button><button type="button" onclick="sendMessage()">➤</button></div><div class="ic-media-menu" id="icMediaMenu"><button onclick="icChooseChatFile('gallery')">🖼️ Gallery se photo / video</button><button onclick="icChooseChatFile('camera')">📷 Camera se photo / video</button><button onclick="icChooseChatFile('file')">📎 File bhejein</button></div><input id="icChatGalleryInput" type="file" accept="image/*,video/*" multiple hidden onchange="icHandleChatFiles(this.files,this)"><input id="icChatCameraInput" type="file" accept="image/*,video/*" capture="environment" hidden onchange="icHandleChatFiles(this.files,this)"><input id="icChatFileInput" type="file" hidden onchange="icHandleChatFiles(this.files,this)"></div>
+
+<div class="feature-overlay" id="profileEditor">
+ <div class="feature-top"><button onclick="closeFeatureOverlay('profileEditor')">‹</button><b>Edit profile</b></div>
+ <div style="text-align:center"><img id="profilePreview" class="profile-photo" style="margin:auto" alt="Profile photo"><button class="feature-btn" onclick="document.getElementById('profilePhotoFile').click()">Choose photo</button><button class="feature-btn" style="background:#b3261e" onclick="icDeleteProfilePhoto()">Delete photo</button><input id="profilePhotoFile" type="file" accept="image/*" hidden onchange="uploadProfilePhoto(this.files[0])"></div>
+ <label class="feature-label">Display name</label><input id="profileNameInput" class="feature-input" maxlength="60" placeholder="Your name">
+ <label class="feature-label">About / Bio</label><textarea id="profileBioInput" class="feature-input" maxlength="160" rows="3" placeholder="Hey there! I am using IndianChat"></textarea>
+ <button class="feature-btn" onclick="saveProfile()">Save profile</button><p id="profileSaveMsg"></p>
+</div>
+<div class="feature-overlay" id="chatPreferences">
+ <div class="feature-top"><button onclick="closeFeatureOverlay('chatPreferences')">‹</button><b>Chat appearance</b></div>
+ <label class="feature-label">Chat theme</label><select id="chatThemeSelect" class="feature-input" onchange="applyChatTheme(this.value)"><option value="light">Light</option><option value="green">Green</option><option value="dark">Dark</option><option value="blue">Blue</option></select>
+ <label class="feature-label">Chat wallpaper</label><input type="file" id="wallpaperFile" class="feature-input" accept="image/*" onchange="setChatWallpaper(this.files[0])">
+ <button class="feature-btn" onclick="clearChatWallpaper()">Remove wallpaper</button><p>Theme aur wallpaper is device par save honge.</p>
+</div>
+<div class="feature-overlay" id="storyViewer">
+ <div class="feature-top"><button onclick="closeFeatureOverlay('storyViewer')">‹</button><b id="storyViewerTitle">Status</b></div>
+ <div id="storyViewerBody"></div><div id="storyViewerActions"></div>
+</div>
+
+<div id="icStoryPicker" onclick="if(event.target===this)closeStoryPicker()">
+ <div class="ic-sheet ic-wa-add-sheet">
+  <div class="ic-sheet-grabber"></div><div class="ic-sheet-title">Add status</div>
+  <div class="ic-status-tools">
+   <button onclick="chooseStoryText()"><i>✎</i><span>Text</span></button>
+   <button onclick="openStoryMusicInfo()"><i>♫</i><span>Music</span></button>
+   <button onclick="openStoryLayoutInfo()"><i>▦</i><span>Layout</span></button>
+   <button onclick="openStoryVoiceInfo()"><i>🎙</i><span>Voice</span></button>
+  </div>
+  <div class="ic-recent-head"><b>Recent</b><button onclick="chooseStoryGallery()">See all</button></div>
+  <button class="ic-gallery-tile" onclick="chooseStoryGallery()"><span>▧</span><b>Open gallery</b><small>Choose photos and videos</small></button>
+  <button class="ic-cancel" onclick="closeStoryPicker()">Cancel</button>
+ </div>
+</div>
+<div id="icAudiencePicker" class="ic-audience-overlay" onclick="if(event.target===this)closeStatusAudience()">
+ <div class="ic-audience-sheet"><div class="ic-sheet-grabber"></div><b>Choose audience</b>
+  <button class="ic-audience-option selected" data-audience="contacts" onclick="selectStatusAudience(this)"><span>♙</span><span><b>My contacts</b><small>All your contacts</small></span><i>●</i></button>
+  <button class="ic-audience-option" data-audience="except" onclick="selectStatusAudience(this)"><span>♙</span><span><b>My contacts except...</b><small>Share with selected contacts excluded</small></span><i>○</i></button>
+  <button class="ic-audience-option" data-audience="only" onclick="selectStatusAudience(this)"><span>♡</span><span><b>Only share with...</b><small>Share with selected contacts only</small></span><i>○</i></button>
+  <button class="ic-audience-done" onclick="closeStatusAudience()">Done</button>
+  <small class="ic-audience-note">Audience selection is a visual setting for now; server-side contact filtering is not connected yet.</small>
+ </div>
+</div>
+<script>
+
+const INDIANCHAT_SUPABASE_URL = "https://ujzufjxrkvlgkjwlegco.supabase.co";
+const INDIANCHAT_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_2KzNG5ChgH35Ph_A4BgpsA_-Gt5r40H";
+let indianChatSupabase = null;
+let indianChatCurrentUserId = null;
+let indianChatPeerId = null;
+let indianChatRealtimeChannel = null;
+let indianChatGlobalChannel = null;
+let indianChatList = [];
+
+try {
+  if (window.supabase?.createClient) {
+    indianChatSupabase = window.supabase.createClient(
+      INDIANCHAT_SUPABASE_URL,
+      INDIANCHAT_SUPABASE_PUBLISHABLE_KEY,
+      { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+    );
+  }
+} catch (err) { console.error("Supabase setup error", err); }
+
+function oauthMessage(message) {
+  const el = document.getElementById("oauthMessage");
+  if (el) el.textContent = message;
+}
+async function indianChatOAuth(provider) {
+  const googleBtn = document.getElementById("googleLoginBtn");
+  const facebookBtn = document.getElementById("facebookLoginBtn");
+  if (!indianChatSupabase) {
+    oauthMessage("Internet check karke page reload karo. Login service load nahi hui.");
+    return;
+  }
+  googleBtn.disabled = true; facebookBtn.disabled = true;
+  oauthMessage("Secure login khul raha hai...");
+  try {
+    const { error } = await indianChatSupabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: window.location.href.split("#")[0] }
+    });
+    if (error) throw error;
+  } catch (err) {
+    oauthMessage(err.message || "Login shuru nahi ho saka. Supabase provider settings check karo.");
+    googleBtn.disabled = false; facebookBtn.disabled = false;
+  }
+}
+async function logoutIndianChat() {
+  if (!indianChatSupabase) {
+    oauthMessage("Login service load nahi hui. Internet check karke page reload karo.");
+    return;
+  }
+  if (!confirm("Kya aap IndianChat se logout karna chahte hain?")) return;
+
+  try {
+    const { error } = await indianChatSupabase.auth.signOut();
+    if (error) throw error;
+
+    document.getElementById("chatView").style.display = "none";
+    document.getElementById("home").style.display = "none";
+    document.getElementById("oauthScreen").style.display = "flex";
+    oauthMessage("Aap logout ho gaye hain. Dobara login kar sakte hain.");
+    document.getElementById("googleLoginBtn").disabled = false;
+    document.getElementById("facebookLoginBtn").disabled = false;
+  } catch (err) {
+    alert("Logout nahi ho saka: " + (err.message || "Kripya dobara koshish karein."));
+  }
+}
+
+async function restoreIndianChatOAuthSession() {
+  if (!indianChatSupabase) return;
+  const { data, error } = await indianChatSupabase.auth.getSession();
+  if (!error && data?.session) {
+    indianChatCurrentUserId = data.session.user.id;
+    document.getElementById("oauthScreen").style.display = "none";
+    document.getElementById("home").style.display = "flex";
+    await markPendingDelivered();
+    await loadMyProfile();
+    await loadIcBlockedUsers();
+    await loadChatList();
+    startGlobalRealtime();
+    if(window.icStartCallListener)window.icStartCallListener();
+  }
+}
+document.addEventListener("DOMContentLoaded", restoreIndianChatOAuthSession);
+document.addEventListener('click',e=>{if(!e.target.closest('#mainMenu')&&!e.target.closest('.actions'))document.getElementById('mainMenu')?.classList.remove('open')});
+
+function showTab(id,el){['chats','status','communities','calls','settings'].forEach(x=>{const n=document.getElementById(x);if(n)n.hidden=x!==id});document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));if(el)el.classList.add('active');document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x.textContent.trim().toLowerCase().startsWith(id==='status'?'updates':id)));document.getElementById('searchWrap').style.display=id==='chats'?'block':'none';document.getElementById('fab').style.display=id==='chats'?'block':'none';document.getElementById('home').classList.toggle('ic-status-mode',id==='status');const brand=document.getElementById('icAppBrand');if(brand)brand.textContent=id==='status'?'Updates':'IndianChat 🇮🇳'}
+function navTab(id,el){const tab=document.querySelector('.tab[data-tab="'+id+'"]');showTab(id,tab||null);document.querySelectorAll('.navitem').forEach(x=>x.classList.remove('active'));el.classList.add('active')}
+function toggleMenu(){document.getElementById('mainMenu').classList.toggle('open')}
+function menuAction(action){document.getElementById('mainMenu').classList.remove('open');if(action==='Read all'){document.querySelectorAll('.unread').forEach(x=>x.remove());alert('Demo: sabhi chats read mark kar diye.');return}if(action==='Settings'){showTab('settings',null);return}if(action==='New group'||action==='New community'||action==='Broadcast lists'){const title=action==='New group'?'Group ka naam likho':action==='New community'?'Community ka naam likho':'Broadcast list ka naam likho';const value=prompt(title);if(value)alert(action+' "'+value+'" ke liye server par group/list creation abhi connect karna baaki hai.');return}if(action==='Switch account'){alert('Account switch karne ke liye pehle dusra Google/Facebook account connect karna hoga.');return}if(action==='Starred'){alert('Starred messages yahan dikhane ke liye message database feature connect karna baaki hai.');return}if(action==='Linked devices'){alert('Linked devices feature ke liye secure device pairing backend banana hoga.');return}if(action==='Payments'){alert('Payments feature abhi active nahi hai. Payment integration aur verification zaroori hai.');return}if(action==='Events'){alert('Events feature ka calendar aur group backend abhi connect karna baaki hai.');return}if(action==='Camera'){alert('Camera/photo sharing feature agle integration step mein jodenge.');return}}
+function formatChatTime(value){
+  if(!value)return '';
+  try{return new Date(value).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}
+}
+function messageTick(row){
+  if(row.sender_id!==indianChatCurrentUserId)return '';
+  const read=!!row.read_at, delivered=!!row.delivered_at;
+  return '<span class="msg-status '+(read?'read':'')+'" aria-label="'+(read?'Read':delivered?'Delivered':'Sent')+'">'+((delivered||read)?'✓✓':'✓')+'</span>';
+}
+function updateBubbleStatus(row){
+  const b=document.querySelector('[data-message-id="'+row.id+'"]');
+  if(!b)return;
+  const old=b.querySelector('.msg-status');
+  if(old)old.remove();
+  const tick=messageTick(row);
+  if(tick)b.insertAdjacentHTML('beforeend',tick);
+}
+// Deleted messages are hidden for both chat participants, but original rows/media remain in the evidence store.
+let icDeletedMessageIds=new Set();
+async function loadDeletedMessageIds(peerId){
+  icDeletedMessageIds=new Set();
+  if(!indianChatSupabase||!indianChatCurrentUserId||!peerId)return;
+  const {data,error}=await indianChatSupabase.from('message_deletions').select('message_id').eq('conversation_key',[indianChatCurrentUserId,peerId].sort().join(':'));
+  if(error){console.warn('Deleted-message markers unavailable:',error.message);return;}
+  (data||[]).forEach(x=>icDeletedMessageIds.add(String(x.message_id)));
+}
+function addMessageBubble(row){
+  if(icDeletedMessageIds.has(String(row.id)))return;
+  const wrap=document.getElementById('messages');
+  if(!wrap||document.querySelector('[data-message-id="'+row.id+'"]'))return;
+  const b=document.createElement('div');
+  b.className='bubble '+(row.sender_id===indianChatCurrentUserId?'mine':'');
+  b.dataset.messageId=row.id;
+  let mediaData=null, plainBody=row.body||'';
+  if(plainBody.startsWith('[[IC_MEDIA]]')){try{mediaData=JSON.parse(plainBody.slice(12));plainBody=mediaData.caption||'';}catch(e){mediaData=null;}}
+  if(mediaData&&mediaData.url){
+    if(mediaData.type==='image'){const el=document.createElement('img');el.className='ic-msg-media';el.src=mediaData.url;el.alt='Photo';el.loading='lazy';b.appendChild(el);}
+    else if(mediaData.type==='video'){const el=document.createElement('video');el.className='ic-msg-media';el.src=mediaData.url;el.controls=true;el.playsInline=true;el.preload='metadata';b.appendChild(el);}
+    else if(mediaData.type==='audio'){const el=document.createElement('audio');el.className='ic-msg-audio';el.src=mediaData.url;el.controls=true;el.preload='metadata';b.appendChild(el);}
+    else {const a=document.createElement('a');a.href=mediaData.url;a.target='_blank';a.rel='noopener';a.textContent='📎 '+(mediaData.name||'Download file');b.appendChild(a);}
+  }
+  if(plainBody){const body=document.createElement('div');body.className='ic-file-caption';body.textContent=plainBody;b.appendChild(body);}
+  if(row.sender_id===indianChatCurrentUserId){const tick=document.createElement('span');tick.className='msg-status'+(row.read_at?' read':'');tick.textContent=row.delivered_at?'✓✓':'✓';b.appendChild(tick);}
+  if(row.sender_id===indianChatCurrentUserId){b.title='Daba kar rakhein: Delete';let holdTimer=null;const cancelHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null;}};b.addEventListener('contextmenu',e=>{e.preventDefault();icDeleteChatMessageForBoth(row,b);});b.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;cancelHold();holdTimer=setTimeout(()=>{holdTimer=null;icDeleteChatMessageForBoth(row,b);},650);});['pointerup','pointerleave','pointercancel','pointermove'].forEach(ev=>b.addEventListener(ev,cancelHold,{passive:true}));}
+  wrap.appendChild(b);wrap.scrollTop=wrap.scrollHeight;
+}
+async function loadChatList(){
+  if(!indianChatSupabase)return;
+  const {data:{session}}=await indianChatSupabase.auth.getSession();
+  if(!session)return;
+  indianChatCurrentUserId=session.user.id;
+  const {data,error}=await indianChatSupabase.rpc('get_my_chat_list');
+  if(error){console.error('Chat list load error:',error);return;}
+  indianChatList=data||[];
+  // Rebuild each home-screen preview from the newest message that is not marked deleted.
+  // This keeps deleted text out of the chat list while retaining older visible messages.
+  await Promise.all(indianChatList.map(async c=>{
+    if(!c.peer_id)return;
+    const key=[String(indianChatCurrentUserId),String(c.peer_id)].sort().join(':');
+    try{
+      const {data:rows,error:msgError}=await indianChatSupabase.from('messages').select('id,body,sender_id,created_at,delivered_at,read_at')
+       .or('and(sender_id.eq.'+indianChatCurrentUserId+',recipient_id.eq.'+c.peer_id+'),and(sender_id.eq.'+c.peer_id+',recipient_id.eq.'+indianChatCurrentUserId+')')
+       .order('created_at',{ascending:false}).limit(50);
+      if(msgError)throw msgError;
+      const {data:deleted,error:delError}=await indianChatSupabase.from('message_deletions').select('message_id').eq('conversation_key',key);
+      if(delError)throw delError;
+      const hidden=new Set((deleted||[]).map(x=>String(x.message_id)));
+      const latest=(rows||[]).find(x=>!hidden.has(String(x.id)));
+      if(latest){
+       c.last_body=latest.body||'';c.last_sender_id=latest.sender_id;c.last_created_at=latest.created_at;
+       c.last_delivered_at=latest.delivered_at;c.last_read_at=latest.read_at;
+      }else{
+       c.last_body='';c.last_sender_id=null;c.last_created_at=null;c.last_delivered_at=null;c.last_read_at=null;
+      }
+    }catch(e){console.warn('Deleted preview refresh:',e.message);}
+  }));
+  renderChatList();
+}
+function renderChatList(){
+  const list=document.getElementById('chatList'),empty=document.getElementById('chatEmpty');
+  if(!list)return;
+  list.innerHTML='';
+  if(!indianChatList.length){if(empty)empty.style.display='block';return;}
+  if(empty)empty.style.display='none';
+  indianChatList.forEach(c=>{
+    const phone=c.peer_phone||'IndianChat user';
+    const initials=phone.replace(/\D/g,'').slice(-2)||'IC';
+    const item=document.createElement('div');item.className='chat';item.dataset.name=phone.toLowerCase();
+    const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=initials;
+    const main=document.createElement('div');main.className='chatmain';
+    const name=document.createElement('div');name.className='name';name.textContent=phone;
+    const preview=document.createElement('div');preview.className='preview chat-last';
+    if(c.last_sender_id===indianChatCurrentUserId){const tick=document.createElement('span');tick.className='chat-tick'+(c.last_read_at?' read':'');tick.textContent=c.last_delivered_at?'✓✓':'✓';preview.appendChild(tick);}
+    const body=document.createElement('span');body.textContent=c.last_body||'';preview.appendChild(body);
+    main.append(name,preview);
+    const meta=document.createElement('div');meta.className='meta';meta.textContent=formatChatTime(c.last_created_at);
+    if(Number(c.unread_count)>0){const badge=document.createElement('span');badge.className='unread';badge.textContent=String(c.unread_count);meta.appendChild(badge);}
+    item.append(avatar,main,meta);
+    item.addEventListener('click',()=>openChat(phone,initials,c.peer_id));
+    list.appendChild(item);
+  });
+}
+function filterChats(q){
+  const query=String(q||'').toLowerCase();
+  document.querySelectorAll('#chatList .chat').forEach(c=>c.style.display=c.dataset.name.includes(query)?'flex':'none');
+}
+async function markPendingDelivered(){
+  if(!indianChatSupabase||!indianChatCurrentUserId)return;
+  const {error}=await indianChatSupabase.from('messages').update({delivered_at:new Date().toISOString()})
+    .eq('recipient_id',indianChatCurrentUserId).is('delivered_at',null);
+  if(error)console.warn('Delivered status update:',error.message);
+}
+async function markConversationRead(peerId){
+  if(!indianChatSupabase||!indianChatCurrentUserId||!peerId)return;
+  const {error}=await indianChatSupabase.from('messages').update({read_at:new Date().toISOString(),delivered_at:new Date().toISOString()})
+    .eq('recipient_id',indianChatCurrentUserId).eq('sender_id',peerId).is('read_at',null);
+  if(error)console.warn('Read status update:',error.message);
+}
+function startGlobalRealtime(){
+  if(!indianChatSupabase||!indianChatCurrentUserId||indianChatGlobalChannel)return;
+  indianChatGlobalChannel=indianChatSupabase.channel('indianchat-global-'+indianChatCurrentUserId)
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{
+      const m=payload.new;
+      if(m.recipient_id===indianChatCurrentUserId){
+        await indianChatSupabase.from('messages').update({delivered_at:new Date().toISOString()}).eq('id',m.id).is('delivered_at',null);
+        if(indianChatPeerId===m.sender_id&&document.getElementById('chatView').style.display==='flex'){
+          addMessageBubble({...m,delivered_at:new Date().toISOString()});
+          await markConversationRead(m.sender_id);
+        }
+      }
+      await loadChatList();
+    })
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},payload=>{
+      updateBubbleStatus(payload.new);
+      loadChatList();
+    })
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'message_deletions'},payload=>{
+      const key=String(payload.new.conversation_key||'');
+      if(key.split(':').includes(String(indianChatCurrentUserId)))loadChatList();
+    }).subscribe();
+}
+async function openChat(name,initial,peerId){
+  if(!indianChatSupabase){alert('Internet check karke page reload karo.');return;}
+  const {data:{session}}=await indianChatSupabase.auth.getSession();
+  if(!session){alert('Pehle Google ya Facebook se login karo.');return;}
+  indianChatCurrentUserId=session.user.id;indianChatPeerId=peerId||null;
+  if(!indianChatPeerId){alert('Nayi chat kholne ke liye + dabakar mobile number dalo.');return;}
+  // A blocked conversation can still be opened so the user can reach the menu and unblock.
+  // Sending media/messages remains guarded by icIsPeerBlocked/icHasBlockedMe.
+  // Allow opening the conversation even if the other person blocked you; sending stays disabled.
+  document.getElementById('chatName').textContent=name;
+  document.getElementById('chatAvatar').textContent=initial;
+  document.getElementById('messages').innerHTML='';
+  await loadDeletedMessageIds(indianChatPeerId);
+  document.getElementById('chatView').style.display='flex';
+  document.getElementById('home').style.display='none';
+  await icRefreshChatBlockUI();
+  const {data,error}=await indianChatSupabase.from('messages').select('*')
+    .or('and(sender_id.eq.'+indianChatCurrentUserId+',recipient_id.eq.'+indianChatPeerId+'),and(sender_id.eq.'+indianChatPeerId+',recipient_id.eq.'+indianChatCurrentUserId+')')
+    .order('created_at',{ascending:true}).limit(200);
+  if(error){alert('Messages load nahi hue: '+error.message);return;}
+  (data||[]).forEach(addMessageBubble);
+  await icRefreshChatBlockUI();
+  await markConversationRead(indianChatPeerId);
+  await loadChatList();
+  if(indianChatRealtimeChannel)await indianChatSupabase.removeChannel(indianChatRealtimeChannel);
+  indianChatRealtimeChannel=indianChatSupabase.channel('chat-'+[indianChatCurrentUserId,indianChatPeerId].sort().join('-'))
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{
+      const m=payload.new;
+      const ok=(m.sender_id===indianChatCurrentUserId&&m.recipient_id===indianChatPeerId)||(m.sender_id===indianChatPeerId&&m.recipient_id===indianChatCurrentUserId);
+      if(ok){addMessageBubble(m);if(m.recipient_id===indianChatCurrentUserId)await markConversationRead(indianChatPeerId);}
+    })
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},payload=>updateBubbleStatus(payload.new))
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'message_deletions'},payload=>{const d=payload.new;if(d.conversation_key===[indianChatCurrentUserId,indianChatPeerId].sort().join(':')){icDeletedMessageIds.add(String(d.message_id));document.querySelector('[data-message-id="'+d.message_id+'"]')?.remove();loadChatList();}})
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},payload=>{const gone=document.querySelector('[data-message-id="'+payload.old.id+'"]');if(gone)gone.remove();}).subscribe();
+}
+function closeChat(){
+  document.getElementById('chatView').style.display='none';document.getElementById('home').style.display='flex';
+  indianChatPeerId=null;
+  if(indianChatRealtimeChannel&&indianChatSupabase){indianChatSupabase.removeChannel(indianChatRealtimeChannel);indianChatRealtimeChannel=null;}
+  loadChatList();
+}
+async function sendMessage(){
+  const i=document.getElementById('messageInput'),v=i.value.trim();if(!v)return;
+  if(!indianChatPeerId){alert('Pehle + dabakar mobile number se chat kholo.');return;}
+  if(await icIsPeerBlocked(indianChatPeerId)||await icHasBlockedMe(indianChatPeerId)){icAppToast('Is user ke saath messaging block hai.');return;}
+  const {data:{session}}=await indianChatSupabase.auth.getSession();
+  if(!session){alert('Login session nahi mili. Dobara login karo.');return;}
+  const {data,error}=await indianChatSupabase.from('messages').insert({sender_id:session.user.id,recipient_id:indianChatPeerId,body:v}).select().single();
+  if(error){alert('Message nahi bheja gaya: '+error.message);return;}
+  addMessageBubble(data);i.value='';await loadChatList();
+}
+
+// WhatsApp-style chat attachments and voice notes. Media is stored in the existing indianchat-media bucket.
+let icVoiceRecorder=null,icVoiceChunks=[],icVoiceStream=null,icVoiceActive=false;
+function toggleIcMediaMenu(){document.getElementById('icMediaMenu')?.classList.toggle('open')}
+function icChooseChatFile(kind){
+ document.getElementById('icMediaMenu')?.classList.remove('open');
+ const id=kind==='gallery'?'icChatGalleryInput':kind==='camera'?'icChatCameraInput':'icChatFileInput';
+ document.getElementById(id)?.click();
+}
+async function icHandleChatFiles(fileList,input){
+ const files=Array.from(fileList||[]);if(input)input.value='';if(!files.length)return;
+ for(const file of files){
+  if(file.size>50*1024*1024){icAppToast('File 50 MB se chhoti honi chahiye.');continue;}
+  let type=file.type.startsWith('image/')?'image':file.type.startsWith('video/')?'video':'file';
+  await icUploadAndSendChatMedia(file,type);
+ }
+}
+async function icUploadAndSendChatMedia(file,type,caption=''){
+ if(!indianChatPeerId){icAppToast('Pehle kisi contact ki chat kholo.');return;}
+ if(await icIsPeerBlocked(indianChatPeerId)||await icHasBlockedMe(indianChatPeerId)){icAppToast('Is user ke saath media sharing block hai.');return;}
+ const {data:{session},error:sessionError}=await indianChatSupabase.auth.getSession();
+ if(sessionError||!session){icAppToast('Session expire hai. Dobara login karo.');return;}
+ const ext=(file.name?.split('.').pop()||({image:'jpg',video:'mp4',audio:'webm'}[type]||'bin')).replace(/[^a-z0-9]/gi,'').toLowerCase()||'bin';
+ const path='chat-media/'+session.user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+ const uploadMime=file.type||'application/octet-stream';
+ const {error:uploadError}=await indianChatSupabase.storage.from('indianchat-media').upload(path,file,{upsert:false,contentType:uploadMime});
+ if(uploadError){if(uploadMime.startsWith('audio/'))icAppToast('Audio format bucket mein allow nahi hai. Supabase SQL setup chalayein: audio/webm, audio/mp4 aur audio/ogg allow karein.');else icAppToast('Media upload nahi hui: '+uploadError.message);return;}
+ const {data:publicData}=indianChatSupabase.storage.from('indianchat-media').getPublicUrl(path);
+ const payload={type,url:publicData.publicUrl,name:file.name||('Voice message.'+ext),caption};
+ const {data,error}=await indianChatSupabase.from('messages').insert({sender_id:session.user.id,recipient_id:indianChatPeerId,body:'[[IC_MEDIA]]'+JSON.stringify(payload)}).select().single();
+ if(error){icAppToast('Message save nahi hua: '+error.message);return;}
+ addMessageBubble(data);await loadChatList();
+}
+async function icDeleteChatMessageForBoth(row,bubble){
+ if(!row||row.sender_id!==indianChatCurrentUserId)return;
+ if(bubble.dataset.icDeleteBusy==='1')return;
+ const ok=await icAppConfirm('Is message ko dono taraf ki chat se hide karein? Original record surakshit rahega.');if(!ok)return;
+ bubble.dataset.icDeleteBusy='1';
+ try{
+  const {data:{session}}=await indianChatSupabase.auth.getSession();
+  if(!session||session.user.id!==row.sender_id){icAppToast('Login session expire hai. Dobara login karo.');bubble.dataset.icDeleteBusy='0';return;}
+  const conversationKey=[row.sender_id,row.recipient_id].sort().join(':');
+  const {error}=await indianChatSupabase.from('message_deletions').insert({message_id:row.id,deleted_by:session.user.id,conversation_key:conversationKey});
+  if(error){icAppToast('Delete marker save nahi hua: '+error.message+' (Supabase SQL setup chalana hoga)');bubble.dataset.icDeleteBusy='0';return;}
+  icDeletedMessageIds.add(String(row.id));bubble.remove();icAppToast('Message dono taraf se hide ho gaya. Original record aur media delete nahi hue.');await loadChatList();
+ }catch(e){bubble.dataset.icDeleteBusy='0';icAppToast('Delete error: '+(e.message||e));}
+}
+async function toggleIcVoiceRecording(){
+ const btn=document.getElementById('icMicButton'),label=document.getElementById('icRecordingLabel');
+ if(icVoiceActive){
+  icVoiceActive=false;btn.classList.remove('recording');label.classList.remove('show');
+  try{icVoiceRecorder.stop();}catch(e){}return;
+ }
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){icAppToast('Is browser mein voice recording support nahi hai.');return;}
+ try{
+  icVoiceStream=await navigator.mediaDevices.getUserMedia({audio:true});icVoiceChunks=[];
+  const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported?.(t));
+  icVoiceRecorder=new MediaRecorder(icVoiceStream,mime?{mimeType:mime}:undefined);
+  icVoiceRecorder.ondataavailable=e=>{if(e.data?.size)icVoiceChunks.push(e.data)};
+  icVoiceRecorder.onstop=async()=>{
+   const blob=new Blob(icVoiceChunks,{type:icVoiceRecorder.mimeType||icVoiceChunks[0]?.type||'audio/webm'});
+   icVoiceStream?.getTracks().forEach(t=>t.stop());icVoiceStream=null;
+   if(blob.size){const ext=blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm';const file=new File([blob],'voice-'+Date.now()+'.'+ext,{type:blob.type||'audio/webm'});await icUploadAndSendChatMedia(file,'audio');}else icAppToast('Voice record nahi hui. Dobara try karein.');
+  };
+  icVoiceActive=true;btn.classList.add('recording');label.classList.add('show');icVoiceRecorder.start();
+ }catch(e){icVoiceStream?.getTracks().forEach(t=>t.stop());icVoiceStream=null;icAppToast('Mic permission allow karo: '+(e.message||'Microphone unavailable'));}
+}
+document.addEventListener('click',e=>{if(!e.target.closest('#icMediaMenu')&&!e.target.closest('.media-tool'))document.getElementById('icMediaMenu')?.classList.remove('open')});
+function normalizeIndianPhone(value){
+  let digits=String(value||'').replace(/\D/g,'');
+  if(digits.startsWith('91') && digits.length===12) digits=digits.slice(2);
+  if(digits.length!==10) return null;
+  return '+91'+digits;
+}
+async function saveMyPhone(){
+  if(!indianChatSupabase){alert('Internet check karke page reload karo.');return;}
+  const {data:{session}}=await indianChatSupabase.auth.getSession();
+  if(!session){alert('Pehle Google ya Facebook se login karo.');return;}
+  const entered=prompt('Apna 10 digit mobile number dalo:');
+  if(entered===null)return;
+  const phone=normalizeIndianPhone(entered);
+  if(!phone){alert('Sahi 10 digit mobile number dalo.');return;}
+  const {error}=await indianChatSupabase.from('profiles').upsert(
+    {user_id:session.user.id,phone_e164:phone},
+    {onConflict:'user_id'}
+  );
+  if(error){alert('Number save nahi hua: '+error.message+'\\nPehle diye gaye SQL ko Supabase SQL Editor mein run karo.');return;}
+  const status=document.getElementById('myPhoneStatus');
+  if(status)status.textContent='Registered number: '+phone;
+  alert('Aapka mobile number IndianChat mein register ho gaya.');
+  await loadChatList();
+}
+async function newChat(){
+  if(!indianChatSupabase){alert('Internet check karke page reload karo.');return;}
+  const {data:{session}}=await indianChatSupabase.auth.getSession();
+  if(!session){alert('Pehle Google ya Facebook se login karo.');return;}
+  indianChatCurrentUserId=session.user.id;
+  const entered=prompt('Jis vyakti ko message bhejna hai uska 10 digit IndianChat mobile number dalo:');
+  if(entered===null)return;
+  const phone=normalizeIndianPhone(entered);
+  if(!phone){alert('Sahi 10 digit mobile number dalo.');return;}
+  const {data:peerId,error}=await indianChatSupabase.rpc('find_user_by_phone',{phone_input:phone});
+  if(error){alert('Number se user nahi mila. Supabase mein phone lookup SQL setup karna baaki hai: '+error.message);return;}
+  if(!peerId){alert('Is number par IndianChat account ya registered mobile number nahi mila.');return;}
+  if(peerId===indianChatCurrentUserId){alert('Apna hi number mat dalo.');return;}
+  openChat(phone,'IC',peerId);
+}
+function filterChats(q){document.querySelectorAll('.chat').forEach(c=>c.style.display=c.dataset.name?.toLowerCase().includes(q.toLowerCase())?'flex':'none')}
+
+// Feature integration layer: preserves the existing auth, messages and delivery/read ticks.
+let icPresenceChannel=null,icTypingChannel=null,icTypingTimer=null,icPresenceState={},icMyProfile={},icLastSeenHidden=false;
+let icStories=[];
+const icPrefKey='indianchat_preferences_v1';
+function icPrefs(){try{return JSON.parse(localStorage.getItem(icPrefKey)||'{}')}catch(e){return {}}}
+function saveIcPrefs(v){localStorage.setItem(icPrefKey,JSON.stringify({...icPrefs(),...v}))}
+function closeFeatureOverlay(id){document.getElementById(id)?.classList.remove('open')}
+function openProfileEditor(){document.getElementById('profileNameInput').value=icMyProfile.display_name||'';document.getElementById('profileBioInput').value=icMyProfile.about||'';document.getElementById('profilePreview').src=icMyProfile.avatar_url||'';document.getElementById('profileEditor').classList.add('open')}
+async function uploadProfilePhoto(file){
+ if(!file)return;const path='profiles/'+indianChatCurrentUserId+'/avatar-'+Date.now()+'.'+((file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,''));
+ const {error}=await indianChatSupabase.storage.from('indianchat-media').upload(path,file,{upsert:true,contentType:file.type});
+ if(error){alert('Photo upload nahi hui: '+error.message+' — SQL setup run karo.');return}
+ const {data}=indianChatSupabase.storage.from('indianchat-media').getPublicUrl(path);
+ document.getElementById('profilePreview').src=data.publicUrl;document.getElementById('profileEditor').dataset.avatarUrl=data.publicUrl;
+}
+async function saveProfile(){
+ const msg=document.getElementById('profileSaveMsg');
+ const display_name=document.getElementById('profileNameInput').value.trim();
+ const about=document.getElementById('profileBioInput').value.trim();
+ const avatar_url=document.getElementById('profileEditor').dataset.avatarUrl||icMyProfile.avatar_url||null;
+ if(!display_name){msg.textContent='Apna display name likho.';return}
+ if(!indianChatSupabase||!indianChatCurrentUserId){msg.textContent='Login session nahi mila. Dobara login karke try karo.';return}
+ try{
+  // UPDATE existing profile row instead of UPSERT: this preserves the required phone_e164 value.
+  const {data,error}=await indianChatSupabase.from('profiles')
+   .update({display_name,about,avatar_url,last_seen_hidden:icLastSeenHidden})
+   .eq('user_id',indianChatCurrentUserId)
+   .select('user_id')
+   .maybeSingle();
+  if(error){msg.textContent='Save nahi hua: '+error.message;return}
+  if(!data){msg.textContent='Profile row nahi mili. Pehle apna mobile number profile mein register karo, phir dobara Save karo.';return}
+  icMyProfile={...icMyProfile,display_name,about,avatar_url,last_seen_hidden:icLastSeenHidden};
+  msg.textContent='Profile save ho gayi.';
+  if(typeof loadChatList==='function') await loadChatList();
+ }catch(e){msg.textContent='Save nahi hua: '+(e.message||e)}
+}
+async function loadMyProfile(){
+ const {data,error}=await indianChatSupabase.from('profiles').select('display_name,about,avatar_url,last_seen_hidden,is_admin').eq('user_id',indianChatCurrentUserId).maybeSingle();
+ if(!error&&data){icMyProfile=data;icLastSeenHidden=!!data.last_seen_hidden;const adminLink=document.getElementById('icAdminComplaintsSetting');if(adminLink)adminLink.style.display=data.is_admin?'block':'none';if(data.is_admin&&typeof icStartAdminSupportNotifications==='function')icStartAdminSupportNotifications()}
+}
+function openChatPreferences(){document.getElementById('chatThemeSelect').value=icPrefs().theme||'light';document.getElementById('chatPreferences').classList.add('open');applyChatTheme(icPrefs().theme||'light')}
+function applyChatTheme(t){
+ const colors={light:['#efeae2','#d9fdd3','#fff'],green:['#e4f1e9','#c8f7d0','#fff'],dark:['#172321','#31584a','#263632'],blue:['#e8f0fa','#d5e7ff','#fff']}[t]||['#efeae2','#d9fdd3','#fff'];
+ document.getElementById('chatView').style.background=colors[0];document.getElementById('messages').style.backgroundColor=colors[0];
+ document.querySelectorAll('#messages .bubble').forEach(b=>b.style.background=b.classList.contains('mine')?colors[1]:colors[2]);saveIcPrefs({theme:t});
+}
+function setChatWallpaper(file){if(!file)return;const r=new FileReader();r.onload=()=>{saveIcPrefs({wallpaper:r.result});applyWallpaper(r.result)};r.readAsDataURL(file)}
+function applyWallpaper(url){document.getElementById('messages').style.backgroundImage=url?'linear-gradient(#ffffffaa,#ffffffaa),url("'+url+'")':'none';document.getElementById('messages').style.backgroundSize='cover'}
+function clearChatWallpaper(){saveIcPrefs({wallpaper:''});applyWallpaper('')}
+async function toggleLastSeenPrivacy(){
+ icLastSeenHidden=!icLastSeenHidden;
+ const {error}=await indianChatSupabase.from('profiles').upsert({user_id:indianChatCurrentUserId,last_seen_hidden:icLastSeenHidden},{onConflict:'user_id'});
+ if(error){icLastSeenHidden=!icLastSeenHidden;alert(error.message);return}
+ document.getElementById('lastSeenPrivacyLabel').textContent=icLastSeenHidden?'Last seen hidden':'Last seen visible';
+}
+async function saveLastSeen(){
+ if(!indianChatSupabase||!indianChatCurrentUserId||icLastSeenHidden)return;
+ const {error}=await indianChatSupabase.from('profiles').update({last_seen:new Date().toISOString()}).eq('user_id',indianChatCurrentUserId);
+ if(error)console.warn('Last seen update:',error.message);
+}
+async function trackIndianChatPresence(){
+ if(!icPresenceChannel||!indianChatCurrentUserId)return;
+ try{await icPresenceChannel.track({user_id:String(indianChatCurrentUserId),online:true,at:new Date().toISOString()});}
+ catch(e){console.warn('Presence track failed:',e.message);}
+}
+function startIndianChatPresence(){
+ if(icPresenceChannel||!indianChatSupabase||!indianChatCurrentUserId)return;
+ saveLastSeen();
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){trackIndianChatPresence();saveLastSeen();}});
+ window.addEventListener('pagehide',saveLastSeen);
+ icPresenceChannel=indianChatSupabase.channel('indianchat-presence',{config:{presence:{key:String(indianChatCurrentUserId)}}});
+ icPresenceChannel.on('presence',{event:'sync'},()=>{icPresenceState=icPresenceChannel.presenceState()||{};updatePeerPresence();})
+  .on('presence',{event:'join'},()=>{icPresenceState=icPresenceChannel.presenceState()||{};updatePeerPresence();})
+  .on('presence',{event:'leave'},()=>{icPresenceState=icPresenceChannel.presenceState()||{};updatePeerPresence();})
+  .subscribe(s=>{if(s==='SUBSCRIBED')trackIndianChatPresence();});
+}
+function isPeerOnline(peer){
+ if(!peer)return false;
+ const state=(icPresenceChannel?.presenceState?.()||icPresenceState||{});
+ return !!(state[String(peer)]?.some(p=>String(p.user_id)===String(peer)&&p.online!==false));
+}
+function updatePeerPresence(){
+ const e=document.getElementById('peerPresenceLine');if(!e||!indianChatPeerId)return;
+ if(isPeerOnline(indianChatPeerId))e.textContent='🟢 Online';
+ else if(e.textContent==='Connecting…'||e.textContent==='Connecting...'||e.textContent==='🟢 Online')e.textContent='Offline';
+}
+function startTypingChannel(peer){
+ if(icTypingChannel)indianChatSupabase.removeChannel(icTypingChannel);
+ icTypingChannel=indianChatSupabase.channel('typing-'+[indianChatCurrentUserId,peer].sort().join('-'));
+ icTypingChannel.on('broadcast',{event:'typing'},p=>{if(p.payload?.user_id===peer)document.getElementById('typingLine').textContent=p.payload.typing?'typing…':''}).subscribe();
+}
+async function sendTypingSignal(){
+ if(!icTypingChannel)return;icTypingChannel.send({type:'broadcast',event:'typing',payload:{user_id:indianChatCurrentUserId,typing:true}});
+ clearTimeout(icTypingTimer);icTypingTimer=setTimeout(()=>icTypingChannel?.send({type:'broadcast',event:'typing',payload:{user_id:indianChatCurrentUserId,typing:false}}),1300);
+}
+async function createStory(){chooseStoryGallery();}
+async function publishStory(s){
+ const {data:authData,error:authError}=await indianChatSupabase.auth.getUser();
+ const authUserId=authData?.user?.id;
+ if(authError||!authUserId){icAppToast('Session expire ho gaya. Dobara login karke story share karein.');return;}
+ indianChatCurrentUserId=authUserId;
+ const {error}=await indianChatSupabase.from('stories').insert({user_id:authUserId,body:s.body,media_url:s.media_url,media_type:s.media_type});
+ if(error){icAppToast('Story share nahi hui: '+error.message);return}await loadStories();icAppToast('✓ Story 24 ghante ke liye share ho gayi');
+}
+async function loadStories(){
+ const {data,error}=await indianChatSupabase.from('stories').select('*').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(200);
+ if(error){console.warn('Stories load error:',error.message);return;}
+ icStories=Array.isArray(data)?data:[];
+ const mine=icStories.filter(x=>String(x.user_id)===String(indianChatCurrentUserId));
+ const ring=document.getElementById('icMyStoryRing');
+ const hint=document.getElementById('icMyStatusHint');
+ const addBtn=document.querySelector('.ic-my-add');
+ if(ring){
+  ring.replaceChildren();
+  ring.classList.toggle('has-story',mine.length>0);
+  ring.setAttribute('aria-label',mine.length?'Open my story':'Add a story');
+  if(mine.length){
+   const latest=mine[0];
+   if(latest.media_type==='text'){
+    const t=document.createElement('span');t.className='ic-my-story-text';t.textContent='Aa';ring.appendChild(t);
+   }else if(latest.media_url){
+    if(latest.media_type==='video'){
+     const v=document.createElement('video');v.src=latest.media_url;v.muted=true;v.defaultMuted=true;v.playsInline=true;v.autoplay=true;v.loop=true;v.preload='metadata';v.setAttribute('playsinline','');
+     v.addEventListener('loadeddata',()=>{try{v.currentTime=Math.min(0.5,Math.max(0,(v.duration||1)/4));}catch(e){}},{once:true});
+     v.addEventListener('error',()=>{if(ring.contains(v)){const fallback=document.createElement('span');fallback.className='ic-my-story-fallback';fallback.textContent='▶';v.replaceWith(fallback);}},{once:true});
+     ring.appendChild(v);const play=v.play();if(play&&play.catch)play.catch(()=>{});
+    }else{
+     const im=document.createElement('img');im.src=latest.media_url;im.alt='My latest story';im.loading='eager';im.onerror=()=>{const fallback=document.createElement('span');fallback.className='ic-my-story-fallback';fallback.textContent='●';im.replaceWith(fallback);};ring.appendChild(im);
+    }
+   }else{const fallback=document.createElement('span');fallback.className='ic-my-story-fallback';fallback.textContent='●';ring.appendChild(fallback);}
+  }else{
+   const plus=document.createElement('span');plus.className='ic-my-empty-plus';plus.textContent='＋';ring.appendChild(plus);
+  }
+ }
+ if(hint)hint.textContent=mine.length?mine.length+' status update'+(mine.length===1?'':'s')+' · Tap photo to view':'Tap + below to add status update';
+ if(addBtn)addBtn.style.display='flex';
+ const box=document.getElementById('storyList');if(!box)return;box.innerHTML='';
+ const others=icStories.filter(s=>String(s.user_id)!==String(indianChatCurrentUserId));
+ const grouped=[],byUser=new Map();
+ others.forEach(s=>{if(!byUser.has(s.user_id)){const g={latest:s,items:[]};byUser.set(s.user_id,g);grouped.push(g);}byUser.get(s.user_id).items.push(s);});
+ const ids=grouped.map(g=>g.latest.user_id);let names={};
+ if(ids.length){try{const {data:dirs}=await indianChatSupabase.from('user_directory').select('user_id,display_name,avatar_url').in('user_id',ids);(dirs||[]).forEach(d=>names[d.user_id]=d);}catch(e){console.warn('Story names unavailable',e);}}
+ const empty=document.getElementById('storyEmpty');if(empty)empty.style.display=grouped.length?'none':'block';
+ grouped.forEach(g=>{const s=g.latest,profile=names[s.user_id]||{};const c=document.createElement('div');c.className='story-card';const r=document.createElement('div');r.className='story-ring';
+  if(s.media_url&&s.media_type!=='text'){
+   const im=document.createElement('img');im.src=profile.avatar_url||s.media_url;im.alt='';im.onerror=()=>{im.remove();r.textContent=(profile.display_name||'I').slice(0,1).toUpperCase();};r.appendChild(im);
+  }else{r.textContent=(profile.display_name||'Aa').slice(0,1).toUpperCase();r.style.display='grid';r.style.placeItems='center';r.style.fontSize='20px';r.style.fontWeight='700';r.style.color='#087f5b';}
+  const textWrap=document.createElement('div');textWrap.style.cssText='display:flex;flex-direction:column;min-width:0';const label=document.createElement('span');label.textContent=profile.display_name||'IndianChat user';const sub=document.createElement('small');sub.textContent=g.items.length>1?g.items.length+' updates':'New update';sub.style.cssText='display:block;color:#667572;font-size:11px;margin-top:2px';textWrap.append(label,sub);c.append(r,textWrap);c.onclick=()=>viewStory(g.items,0);box.appendChild(c);
+ });
+}
+async function icShareStory(s){
+ const shareUrl=s.media_url||location.href;const shareText='My IndianChat story';
+ try{if(navigator.share){await navigator.share({title:'IndianChat story',text:shareText,url:shareUrl});icAppToast('Share menu khul gaya.');}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareUrl);icAppToast('Story link copy ho gaya.');}else{icAppToast('Is phone par share option available nahi hai.');}}catch(e){if(e.name!=='AbortError')icAppToast('Story share nahi ho payi.');}
+}
+async function viewStory(storyOrList,index=0){
+ const list=Array.isArray(storyOrList)?storyOrList:[storyOrList];let pos=Math.max(0,Math.min(index,list.length-1));const s=list[pos];if(!s)return;
+ document.getElementById('storyViewer').classList.add('open');document.getElementById('storyViewerTitle').textContent=s.user_id===indianChatCurrentUserId?'Your story':'Status';
+ const b=document.getElementById('storyViewerBody');b.innerHTML='';
+ if(s.media_type==='video'){const v=document.createElement('video');v.src=s.media_url;v.controls=true;v.playsInline=true;v.style='width:100%;max-height:65vh';if(s.original_muted)v.muted=true;if(Number.isFinite(Number(s.video_start))&&Number(s.video_start)>0)v.addEventListener('loadedmetadata',()=>{v.currentTime=Number(s.video_start)},{once:true});if(Number(s.video_end)>0)v.addEventListener('timeupdate',()=>{if(v.currentTime>=Number(s.video_end)){v.pause();v.currentTime=Number(s.video_start)||0;} });b.appendChild(v);if(s.music_url){const au=document.createElement('audio');au.src=s.music_url;au.controls=true;au.preload='none';au.style='width:100%;margin-top:10px';b.appendChild(au)}}
+ else if(s.media_url){const im=document.createElement('img');im.src=s.media_url;im.style='width:100%;max-height:65vh;object-fit:contain';b.appendChild(im)}
+ const cap=document.createElement('p');cap.textContent=s.body||'';b.appendChild(cap);
+ const a=document.getElementById('storyViewerActions');a.innerHTML='';
+ if(s.user_id!==indianChatCurrentUserId){
+  await indianChatSupabase.from('story_views').upsert({story_id:s.id,viewer_id:indianChatCurrentUserId},{onConflict:'story_id,viewer_id'});
+  const btn=document.createElement('button');btn.className='feature-btn';btn.textContent='Reply';btn.onclick=async()=>{const m=await icAppAsk('Reply to story','Apna message likhein');if(!m||!m.trim())return;const {error}=await indianChatSupabase.from('messages').insert({sender_id:indianChatCurrentUserId,recipient_id:s.user_id,body:'Story reply: '+m.trim()});if(error)icAppToast('Reply nahi bheja: '+error.message);else icAppToast('✓ Story reply bhej diya.')};a.appendChild(btn);
+ }else{
+  const share=document.createElement('button');share.className='feature-btn';share.textContent='↗ Share';share.onclick=()=>icShareStory(s);a.appendChild(share);
+  const btn=document.createElement('button');btn.className='feature-btn';btn.textContent='Viewers';btn.onclick=async()=>{const {data,error}=await indianChatSupabase.from('story_views').select('viewer_id').eq('story_id',s.id);if(error){icAppToast('Views load nahi hue: '+error.message);return;}const ids=(data||[]).map(x=>x.viewer_id);let labels=[];if(ids.length){const {data:profiles}=await indianChatSupabase.from('user_directory').select('user_id,display_name').in('user_id',ids);const map={};(profiles||[]).forEach(p=>map[p.user_id]=p.display_name);labels=ids.map(id=>map[id]||'IndianChat user')}await icAppShowList('Story viewers',labels.length?labels:['Abhi kisi ne story nahi dekhi.']);};a.appendChild(btn);
+  const del=document.createElement('button');del.className='feature-btn';del.textContent='Delete story';del.style.background='#b3261e';del.style.color='#fff';
+  del.onclick=async()=>{if(!(await icAppConfirm('Kya aap apni ye story delete karna chahte hain?')))return;del.disabled=true;del.textContent='Deleting...';const {error}=await indianChatSupabase.from('stories').delete().eq('id',s.id).eq('user_id',indianChatCurrentUserId);if(error){icAppToast('Story delete nahi hui: '+error.message);del.disabled=false;del.textContent='Delete story';return;}document.getElementById('storyViewer').classList.remove('open');await loadStories();icAppToast('✓ Story delete ho gayi');};a.appendChild(del);
+ }
+ if(list.length>1){const nav=document.createElement('div');nav.style='display:flex;gap:8px;margin-top:12px';const prev=document.createElement('button');prev.className='feature-btn';prev.textContent='‹ Previous';prev.disabled=pos===0;prev.onclick=()=>viewStory(list,pos-1);const next=document.createElement('button');next.className='feature-btn';next.textContent='Next ›';next.disabled=pos===list.length-1;next.onclick=()=>viewStory(list,pos+1);nav.append(prev,next);b.appendChild(nav)}
+}
+async function icAppShowList(title,items){const box=document.getElementById('icAppDialog');box.innerHTML='';const card=document.createElement('div');card.className='ic-dialog-card';const h=document.createElement('h3');h.textContent=title;const list=document.createElement('div');list.style='max-height:45vh;overflow:auto';items.forEach(x=>{const p=document.createElement('p');p.textContent=x;p.style='padding:8px 0;border-bottom:1px solid #eee';list.appendChild(p)});const actions=document.createElement('div');actions.className='ic-dialog-actions';const close=document.createElement('button');close.className='primary';close.textContent='Close';close.onclick=()=>box.classList.remove('open');actions.append(close);card.append(h,list,actions);box.append(card);box.classList.add('open')}
+async function loadPeerProfile(peer){
+ const status=document.getElementById('peerPresenceLine');
+ if(peer===indianChatCurrentUserId){document.getElementById('chatName').textContent=icMyProfile.display_name||'Message yourself';if(status)status.textContent='आपकी निजी चैट';return;}
+ if(status)status.textContent='Offline';
+ const {data,error}=await indianChatSupabase.rpc('get_chat_peer_profile',{peer_input:peer});
+ if(error){console.warn('Last seen RPC:',error.message);if(status&&!isPeerOnline(peer))status.textContent='Last seen SQL setup बाकी है';updatePeerPresence();return;}
+ const p=Array.isArray(data)?data[0]:data;
+ if(p){if(p.display_name)document.getElementById('chatName').textContent=p.display_name;
+  if(status&&!isPeerOnline(peer))status.textContent=p.last_seen_hidden?'Last seen hidden':(p.last_seen?'Last seen '+new Date(p.last_seen).toLocaleString('en-IN'):'Offline');
+ }
+ updatePeerPresence();
+}
+const icRestoreOriginal=restoreIndianChatOAuthSession;
+restoreIndianChatOAuthSession=async function(){await icRestoreOriginal();if(indianChatCurrentUserId){await loadMyProfile();startIndianChatPresence();await loadStories();const p=icPrefs();if(p.wallpaper)applyWallpaper(p.wallpaper);if(p.theme)applyChatTheme(p.theme)}};
+const icOpenOriginal=openChat;
+openChat=async function(name,initial,peer){
+ if(peer===indianChatCurrentUserId){name='Message yourself';initial='ME'}
+ await icOpenOriginal(name,initial,peer);
+ if(indianChatPeerId){startTypingChannel(indianChatPeerId);await loadPeerProfile(indianChatPeerId)}
+};
+// Purana OK/Cancel contact-number popup hata diya gaya hai. Plus button neeche wale live IndianChat directory ko kholta hai.
+
+async function icOpenPhone(phone){
+ const {data:peer,error}=await indianChatSupabase.rpc('find_user_by_phone',{phone_input:phone});
+ if(error){alert('Phone lookup error: '+error.message);return}if(!peer){alert('Is number par IndianChat account nahi mila.');return}
+ openChat(peer===indianChatCurrentUserId?'Message yourself':phone,'IC',peer);
+}
+
+
+// WhatsApp-style IndianChat member directory. Public fields only; phone numbers stay private.
+let icNewChatRows=[];
+let icDirectoryChannel=null;
+function closeNewChatPicker(){
+ document.getElementById('icNewChatPicker')?.classList.remove('open');
+ if(icDirectoryChannel&&indianChatSupabase){indianChatSupabase.removeChannel(icDirectoryChannel);icDirectoryChannel=null;}
+}
+async function newChat(){
+ if(!indianChatSupabase){alert('Internet check karke page reload karo.');return;}
+ const {data:{session},error}=await indianChatSupabase.auth.getSession();
+ if(error||!session){alert('Pehle login karo.');return;}
+ indianChatCurrentUserId=session.user.id;
+ const box=document.getElementById('icNewChatPicker');box?.classList.add('open');
+ const search=document.getElementById('icContactSearch');if(search)search.value='';
+ const list=document.getElementById('icNewChatContactList');
+ if(list)list.innerHTML='<div class="ic-contact-note">IndianChat users load ho rahe hain…</div>';
+ const note=document.getElementById('icContactNote');if(note)note.textContent='Registered members • Live updates';
+ await loadIndianChatDirectory();
+ if(icDirectoryChannel)indianChatSupabase.removeChannel(icDirectoryChannel);
+ icDirectoryChannel=indianChatSupabase.channel('ic-directory-'+indianChatCurrentUserId)
+  .on('postgres_changes',{event:'*',schema:'public',table:'user_directory'},()=>loadIndianChatDirectory(true))
+  .subscribe();
+}
+async function loadIndianChatDirectory(quiet=false){
+ try{
+  const {data,error}=await indianChatSupabase.from('user_directory').select('user_id,display_name,avatar_url,updated_at').neq('user_id',indianChatCurrentUserId).order('display_name',{ascending:true});
+  if(error)throw error;
+  icNewChatRows=(data||[]).map(u=>({name:u.display_name||'IndianChat user',phone:'',peer:u.user_id,avatar:u.avatar_url||''}));
+  const q=document.getElementById('icContactSearch')?.value||'';filterNewChatContacts(q);
+  const note=document.getElementById('icContactNote');if(note)note.textContent=icNewChatRows.length?icNewChatRows.length+' IndianChat members • Live updates':'Abhi koi doosra member register nahi hai.';
+ }catch(e){
+  console.warn('IndianChat directory:',e.message);
+  if(!quiet){const list=document.getElementById('icNewChatContactList');if(list)list.innerHTML='<div class="ic-contact-note">Member list setup baaki hai. Supabase mein diya gaya Directory SQL run karo.</div>';}
+  const note=document.getElementById('icContactNote');if(note)note.textContent='Directory setup required';
+ }
+}
+function renderNewChatContacts(rows){
+ const list=document.getElementById('icNewChatContactList');if(!list)return;
+ list.innerHTML='';
+ if(!rows.length){list.innerHTML='<div class="ic-contact-note">Koi IndianChat user nahi mila. Search badal kar dekho.</div>';return;}
+ rows.forEach(c=>{
+  const row=document.createElement('div');row.className='ic-contact-row';
+  const av=c.avatar?document.createElement('img'):document.createElement('div');av.className='ic-contact-avatar';
+  if(c.avatar){av.src=c.avatar;av.alt='';av.style.objectFit='cover';}else av.textContent=(c.name||'IC').trim().slice(0,2).toUpperCase();
+  const info=document.createElement('div');info.className='ic-contact-info';
+  const nm=document.createElement('div');nm.className='ic-contact-name';nm.textContent=c.name;
+  const ph=document.createElement('div');ph.className='ic-contact-number';ph.textContent='IndianChat member';
+  info.append(nm,ph);
+  const btn=document.createElement('button');btn.className='ic-contact-open';btn.textContent='Message';
+  btn.onclick=()=>{closeNewChatPicker();openChat(c.name,'IC',c.peer);};
+  row.append(av,info,btn);list.append(row);
+ });
+}
+function filterNewChatContacts(q){
+ const term=(q||'').toLowerCase();
+ renderNewChatContacts(icNewChatRows.filter(c=>(c.name||'').toLowerCase().includes(term)));
+}
+
+async function openPhoneContacts(){
+ if(!navigator.contacts?.select){
+  const note=document.getElementById('icContactNote');
+  if(note)note.textContent='Is browser mein Android contact-list permission available nahi hai. Neeche mobile number likho, ya Chrome Android mein app kholo aur Phone contacts try karo.';
+  return;
+ }
+ try{
+  const contacts=await navigator.contacts.select(['name','tel'],{multiple:true});
+  const list=document.getElementById('icNewChatContactList');if(!list)return;
+  list.innerHTML='';
+  if(!contacts.length){renderNewChatContacts(icNewChatRows);return;}
+  contacts.forEach(c=>{
+   const phone=c.tel?.[0]||'';const name=c.name?.[0]||phone||'Contact';
+   const row=document.createElement('div');row.className='ic-contact-row';
+   const av=document.createElement('div');av.className='ic-contact-avatar';av.textContent=name.slice(0,2).toUpperCase();
+   const info=document.createElement('div');info.className='ic-contact-info';
+   const nm=document.createElement('div');nm.className='ic-contact-name';nm.textContent=name;
+   const ph=document.createElement('div');ph.className='ic-contact-number';ph.textContent=phone;
+   info.append(nm,ph);
+   const btn=document.createElement('button');btn.className='ic-contact-open';btn.textContent='Chat';
+   btn.onclick=()=>{const n=normalizeIndianPhone(phone);if(!n){alert('Valid Indian mobile number nahi mila.');return;}closeNewChatPicker();icOpenPhone(n);};
+   row.append(av,info,btn);list.append(row);
+  });
+  const note=document.getElementById('icContactNote');if(note)note.textContent='Contact select karo. IndianChat account hone par chat khul jayegi.';
+ }catch(e){console.log('Contact picker cancelled/unavailable',e);}
+}
+function openManualIndianChat(){
+ const field=document.getElementById('icManualPhone');
+ const n=normalizeIndianPhone(field?.value||'');
+ if(!n){alert('Sahi 10 digit mobile number likho.');return;}
+ closeNewChatPicker();icOpenPhone(n);
+}
+function openSelfChat(){closeNewChatPicker();openChat('Message yourself','ME',indianChatCurrentUserId);}
+
+</script>
+<!-- IndianChat uses Google/Facebook OAuth only. Never put a Supabase secret/service_role key in this app. -->
+
+<style id="ic-wa-story-editor-style">
+#icWaStoryEditor{position:fixed;inset:0;z-index:99999;background:#050607;color:#fff;display:none;flex-direction:column;font-family:Arial,sans-serif}
+#icWaStoryEditor.open{display:flex}
+#icWaStoryEditor .ic-editor-top{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:9px}
+#icWaStoryEditor .ic-editor-icon{width:42px;height:42px;border:0;border-radius:50%;background:#20272b;color:#fff;font-size:21px}
+#icWaStoryEditor .ic-editor-preview{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px;overflow:hidden}
+#icWaStoryEditor video,#icWaStoryEditor img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;background:#111}
+#icWaStoryEditor .ic-preview-text{position:absolute;left:8%;right:8%;top:45%;text-align:center;font-size:25px;font-weight:700;text-shadow:0 2px 5px #000;overflow-wrap:anywhere;pointer-events:none}
+#icWaStoryEditor .ic-editor-tools{padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#101518}
+#icWaStoryEditor .ic-editor-row{display:flex;align-items:center;gap:8px;margin:7px 0;flex-wrap:wrap}
+#icWaStoryEditor label{font-size:12px;color:#e9eeee}
+#icWaStoryEditor input[type=number],#icWaStoryEditor input[type=text]{background:#252d31;border:1px solid #3b464b;color:white;border-radius:10px;padding:11px;min-width:0}
+#icWaStoryEditor input[type=number]{width:72px}
+#icWaStoryEditor .ic-editor-action{border:0;border-radius:22px;padding:10px 13px;background:#263238;color:white;font-weight:700}
+#icWaStoryEditor .ic-editor-caption{width:100%;box-sizing:border-box}
+#icWaStoryEditor .ic-editor-share{background:#00a884;color:white;padding:13px 19px;font-size:17px;border-radius:28px;min-width:58px}
+#icWaStoryEditor .ic-editor-bottom{display:flex;align-items:center;gap:10px}
+#icWaStoryEditor .ic-editor-bottom .ic-editor-caption{flex:1}
+#icWaStoryEditor .ic-editor-hint{font-size:11px;color:#aab5b9;line-height:1.35}
+#icMusicPicker{position:fixed;inset:0;z-index:100001;background:#090d10;color:#fff;display:none;flex-direction:column;font-family:Arial,sans-serif}
+#icMusicPicker.open{display:flex}
+#icMusicPicker .ic-music-head{display:flex;align-items:center;gap:12px;padding:16px}
+#icMusicPicker .ic-music-search{flex:1;background:#20282d;border:1px solid #3b464b;border-radius:24px;color:#fff;padding:13px}
+#icMusicPicker .ic-music-tabs{display:flex;gap:8px;overflow:auto;padding:0 14px 12px}
+#icMusicPicker .ic-music-tabs button,#icMusicPicker .ic-music-add{border:0;border-radius:20px;padding:10px 14px;background:#263238;color:white;white-space:nowrap}
+#icMusicPicker .ic-music-tabs button.active{background:#087f5b}
+#icMusicPicker .ic-music-list{overflow:auto;padding:8px 14px;flex:1}
+#icMusicPicker .ic-track{display:flex;align-items:center;gap:10px;padding:13px 4px;border-bottom:1px solid #263238}
+#icMusicPicker .ic-track-name{flex:1;min-width:0;overflow-wrap:anywhere}
+#icMusicPicker .ic-track button{border:0;background:#263238;color:white;border-radius:50%;width:38px;height:38px}
+#icMusicPicker .ic-music-foot{padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:#101518}
+</style>
+<div id="icWaStoryEditor" aria-modal="true" role="dialog">
+ <div class="ic-editor-top">
+  <button class="ic-editor-icon" id="icEditorClose" aria-label="Back">‹</button>
+  <button class="ic-editor-icon" id="icEditorMute" aria-label="Original video sound">🔊</button>
+  <button class="ic-editor-icon" id="icEditorMusic" aria-label="Choose music">♫</button>
+  <button class="ic-editor-icon" id="icEditorText" aria-label="Add text">Aa</button>
+  <button class="ic-editor-icon" id="icEditorRotate" aria-label="Rotate preview">↻</button>
+ </div>
+ <div class="ic-editor-preview" id="icEditorPreview"><video id="icEditorVideo" playsinline controls style="display:none"></video><img id="icEditorImage" alt="Selected status media" style="display:none"><div id="icEditorOverlayText" class="ic-preview-text"></div></div>
+ <div class="ic-editor-tools">
+  <div class="ic-editor-row" id="icVideoTrimRow"><b>✂ Video trim</b><label>Start <input id="icEditorStart" type="number" min="0" step="0.1" value="0"></label><label>End <input id="icEditorEnd" type="number" min="0" step="0.1" value="0"></label><span class="ic-editor-hint" id="icEditorDuration"></span></div>
+  <div class="ic-editor-row"><button class="ic-editor-action" id="icEditorPickMusic">♫ Add music</button><span class="ic-editor-hint" id="icEditorMusicName">No song selected</span><button class="ic-editor-action" id="icEditorAudience" type="button">Status (Contacts) ⌄</button></div>
+  <div class="ic-editor-bottom"><input id="icEditorCaption" class="ic-editor-caption" type="text" maxlength="500" placeholder="Add a caption..."><button class="ic-editor-share" id="icEditorShare" aria-label="Share status">➤</button></div>
+ </div>
+</div>
+<div id="icMusicPicker" aria-modal="true" role="dialog">
+ <div class="ic-music-head"><button class="ic-editor-icon" id="icMusicBack">‹</button><input id="icMusicSearch" class="ic-music-search" placeholder="Search songs on this phone"></div>
+ <div class="ic-music-tabs"><button data-tab="Suggested" class="active">Suggested</button><button data-tab="Mood">Mood</button><button data-tab="Genre">Genre</button><button data-tab="Starred">Starred</button></div>
+ <div class="ic-music-list" id="icMusicTracks"><p class="ic-editor-hint">Phone se add kiye gaye songs yahan dikhेंगे.</p></div>
+ <div class="ic-music-foot"><button class="ic-music-add" id="icMusicAdd">＋ Phone se song add karein</button></div>
+</div>
+<script id="ic-wa-story-editor-script">
+(function(){
+ let mediaFile=null,mediaFiles=[],musicFile=null,mediaUrl=null,musicUrl=null,originalMuted=false,mediaKind='video',rotation=0;
+ let localTracks=[],starred=new Set(),activeTab='Suggested';
+ const $=id=>document.getElementById(id);
+ function cleanup(){ $('icWaStoryEditor').classList.remove('open');$('icMusicPicker').classList.remove('open');if(mediaUrl)URL.revokeObjectURL(mediaUrl);if(musicUrl)URL.revokeObjectURL(musicUrl);mediaFile=musicFile=mediaUrl=musicUrl=null;mediaFiles=[];rotation=0;}
+ function openEditor(input){
+  cleanup();mediaFiles=(Array.isArray(input)?input:[input]).filter(Boolean);mediaFile=mediaFiles[0]||null;if(!mediaFile)return;const file=mediaFile;mediaKind=file.type.startsWith('image/')?'image':'video';originalMuted=false;rotation=0;mediaUrl=URL.createObjectURL(file);
+  const v=$('icEditorVideo'),im=$('icEditorImage');v.pause();v.removeAttribute('src');v.load();im.removeAttribute('src');
+  v.style.display=mediaKind==='video'?'block':'none';im.style.display=mediaKind==='image'?'block':'none';
+  if(mediaKind==='video'){v.src=mediaUrl;v.muted=false;$('icVideoTrimRow').style.display='flex';$('icEditorDuration').textContent='Loading video...';v.onloadedmetadata=()=>{$('icEditorDuration').textContent='Total '+v.duration.toFixed(1)+' sec';$('icEditorEnd').value=v.duration.toFixed(1);$('icEditorEnd').max=v.duration;$('icEditorStart').max=v.duration;};}
+  else{$('icVideoTrimRow').style.display='none';im.src=mediaUrl;}
+  $('icEditorMute').style.display=mediaKind==='video'?'block':'none';$('icEditorMute').textContent='🔊';$('icEditorMusicName').textContent='No song selected';$('icEditorCaption').value='';$('icEditorOverlayText').textContent='';$('icEditorStart').value='0';$('icEditorEnd').value='0';$('icEditorShare').title=mediaFiles.length>1?mediaFiles.length+' stories ek saath share hongi':'Share status';$('icWaStoryEditor').classList.add('open');if(mediaFiles.length>1)icAppToast(mediaFiles.length+' photos/videos selected. Share button se sab upload honge.');
+ }
+ window.icOpenStoryMedia=openEditor;$('icEditorClose').onclick=cleanup;
+ $('icEditorMute').onclick=()=>{originalMuted=!originalMuted;$('icEditorVideo').muted=originalMuted;$('icEditorMute').textContent=originalMuted?'🔇':'🔊';};
+ function renderTracks(){const box=$('icMusicTracks');box.innerHTML='';const q=$('icMusicSearch').value.trim().toLowerCase();let list=localTracks.filter(t=>(!q||t.name.toLowerCase().includes(q))&&(activeTab!=='Starred'||starred.has(t.id)));if(activeTab==='Mood'||activeTab==='Genre'){box.innerHTML='<p class="ic-editor-hint">Mood/Genre catalog ke liye music provider connect karna hoga. Phone songs Suggested mein milenge.</p>';return;}if(!list.length){box.innerHTML='<p class="ic-editor-hint">Song nahi mila. Phone se song add karein.</p>';return;}list.forEach(t=>{const row=document.createElement('div');row.className='ic-track';const name=document.createElement('div');name.className='ic-track-name';name.textContent=t.name;const fav=document.createElement('button');fav.textContent=starred.has(t.id)?'★':'☆';fav.onclick=()=>{starred.has(t.id)?starred.delete(t.id):starred.add(t.id);renderTracks();};const choose=document.createElement('button');choose.textContent='➤';choose.onclick=()=>{musicFile=t.file;if(musicUrl)URL.revokeObjectURL(musicUrl);musicUrl=URL.createObjectURL(t.file);$('icEditorMusicName').textContent=t.name;$('icMusicPicker').classList.remove('open');};row.append(name,fav,choose);box.appendChild(row);});}
+ function openMusic(){$('icMusicSearch').value='';activeTab='Suggested';document.querySelectorAll('#icMusicPicker [data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));renderTracks();$('icMusicPicker').classList.add('open');}
+ function addAudio(){const inp=document.createElement('input');inp.type='file';inp.accept='audio/*';inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;localTracks.unshift({id:String(Date.now()),name:f.name,file:f});activeTab='Suggested';document.querySelectorAll('#icMusicPicker [data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));renderTracks();};inp.click();}
+ $('icEditorMusic').onclick=openMusic;$('icEditorPickMusic').onclick=openMusic;$('icMusicBack').onclick=()=>$('icMusicPicker').classList.remove('open');$('icMusicAdd').onclick=addAudio;$('icMusicSearch').oninput=renderTracks;
+ document.querySelectorAll('#icMusicPicker [data-tab]').forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;document.querySelectorAll('#icMusicPicker [data-tab]').forEach(x=>x.classList.toggle('active',x===b));renderTracks();});
+ $('icEditorText').onclick=async()=>{const t=await icAppAsk('Photo/video par text likhein','Text yahan likhein',$('icEditorOverlayText').textContent);if(t!==null)$('icEditorOverlayText').textContent=t;};
+ $('icEditorRotate').onclick=()=>{rotation=(rotation+90)%360;$('icEditorImage').style.transform='rotate('+rotation+'deg)';$('icEditorVideo').style.transform='rotate('+rotation+'deg)';};
+ $('icEditorAudience').onclick=()=>openStatusAudience();
+ $('icEditorShare').onclick=async()=>{
+  if(!mediaFile)return;const {data:authData,error:authError}=await indianChatSupabase.auth.getUser();const authUserId=authData?.user?.id;if(authError||!authUserId){icAppToast('Session expire ho gaya. Dobara login karke story share karein.');return;}indianChatCurrentUserId=authUserId;const v=$('icEditorVideo'),start=Math.max(0,Number($('icEditorStart').value)||0),end=Math.min(v.duration||0,Number($('icEditorEnd').value)||v.duration||0);
+  if(mediaKind==='video'&&!(end>start)){icAppToast('Video ka end time start se aage rakhein.');return;}
+  if(mediaFiles.some(f=>f.size>50*1024*1024)){icAppToast('Har photo/video 50 MB se chhoti honi chahiye.');return;}
+  const btn=$('icEditorShare');btn.disabled=true;btn.textContent='…';let done=0;
+  try{
+   for(const file of mediaFiles){const kind=file.type.startsWith('image/')?'image':'video';if(kind==='video'){const duration=await icGetVideoDuration(file);if(duration>180)throw Error('3 minute se lambi video story mein nahi daal sakte.');}
+    const base='stories/'+authUserId+'/'+Date.now()+'_'+done,ext=(file.name.split('.').pop()||(kind==='image'?'jpg':'mp4')).replace(/[^a-z0-9]/gi,'');const up=await indianChatSupabase.storage.from('indianchat-media').upload(base+'.'+ext,file,{contentType:file.type});if(up.error)throw up.error;const mediaPublic=indianChatSupabase.storage.from('indianchat-media').getPublicUrl(base+'.'+ext).data.publicUrl;
+    let audioPublic=null;if(done===0&&musicFile){const ae=(musicFile.name.split('.').pop()||'mp3').replace(/[^a-z0-9]/gi,'');const au=await indianChatSupabase.storage.from('indianchat-media').upload(base+'_music.'+ae,musicFile,{contentType:musicFile.type});if(au.error)throw au.error;audioPublic=indianChatSupabase.storage.from('indianchat-media').getPublicUrl(base+'_music.'+ae).data.publicUrl;}
+    const row={user_id:authUserId,body:$('icEditorCaption').value.trim(),media_url:mediaPublic,media_type:kind};if(kind==='video'){row.music_url=done===0?audioPublic:null;row.original_muted=done===0?originalMuted:false;row.video_start=done===0?start:0;row.video_end=done===0?end:duration;}
+    const {error}=await indianChatSupabase.from('stories').insert(row);if(error)throw error;done++;
+   }
+   cleanup();if(typeof loadStories==='function')await loadStories();icAppToast('✓ '+done+' stories 24 ghante ke liye share ho gayi');
+  }catch(e){icAppToast(done?done+' stories share hui; baaki nahi: '+(e.message||e):(e.message||'Story upload nahi hui'));}finally{btn.disabled=false;btn.textContent='➤';}
+ };
+})();
+</script>
+
+<div id="icCallOverlay" class="audio" aria-live="polite">
+<video id="icCallRemote" autoplay muted playsinline></video><video id="icCallLocal" autoplay muted playsinline></video><audio id="icCallRemoteAudio" autoplay playsinline></audio><div class="ic-call-avatar">☎</div>
+<div class="ic-call-top"><div class="ic-call-name" id="icCallPeerName">IndianChat call</div><div class="ic-call-state" id="icCallState">Connecting…</div></div>
+<div class="ic-call-controls"><button id="icCallMute" type="button" onclick="toggleIndianChatMute()">🎙</button><button id="icCallFlip" type="button" onclick="flipIndianChatCamera()">🔄</button><button class="end" type="button" onclick="endIndianChatCall()">☎</button></div></div>
+<div id="icIncomingCall"><div><div style="font-size:54px">☎</div><h2 id="icIncomingName">Incoming call</h2><p id="icIncomingType">Audio call</p><button class="accept" onclick="answerIndianChatCall()">Answer</button><button class="decline" onclick="declineIndianChatCall()">Decline</button></div></div>
+<script id="ic-live-calls-engine">
+(function(){
+const $=id=>document.getElementById(id);
+let pc=null,localStream=null,remoteStream=null,activeCall=null,callChannel=null,signalChannel=null,incomingChannel=null;
+let isCaller=false,isVideo=false,isMuted=false,facing='user',pendingIce=[],seenIce=new Set(),ending=false;
+const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
+function toast(t){if(window.icAppToast)icAppToast(t);else alert(t);}
+function ui(t){$('icCallState').textContent=t;}
+// Front/selfie preview is mirrored like a normal selfie view; rear camera stays natural.
+function updateLocalPreviewMirror(){const el=$('icCallLocal');if(el)el.style.transform=facing==='user'?'scaleX(-1)':'none';}
+function closeChannels(){[callChannel,signalChannel].forEach(c=>{if(c&&indianChatSupabase)indianChatSupabase.removeChannel(c)});callChannel=signalChannel=null;}
+async function playMedia(el){try{await el.play();}catch(e){console.warn('Media autoplay needs user gesture:',e.message);}}
+function attachRemote(stream){
+ const video=$('icCallRemote'),audio=$('icCallRemoteAudio');
+ const vTracks=stream.getVideoTracks(),aTracks=stream.getAudioTracks();
+ video.muted=true;video.playsInline=true;video.srcObject=vTracks.length?new MediaStream(vTracks):null;
+ audio.muted=false;audio.volume=1;audio.autoplay=true;audio.playsInline=true;
+ audio.srcObject=aTracks.length?new MediaStream(aTracks):null;
+ if(vTracks.length)playMedia(video);if(aTracks.length)playMedia(audio);
+}
+function mediaTracks(e){
+ if(!remoteStream)remoteStream=new MediaStream();
+ if(e.track&&!remoteStream.getTracks().some(t=>t.id===e.track.id))remoteStream.addTrack(e.track);
+ attachRemote(remoteStream);
+}
+async function media(video){
+ if(!navigator.mediaDevices?.getUserMedia)throw Error('HTTPS Chrome mein camera/mic permission allow karein.');
+ localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:video?{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}}:false});
+ $('icCallOverlay').classList.toggle('audio',!video);$('icCallOverlay').classList.add('open');
+ $('icCallLocal').srcObject=localStream;updateLocalPreviewMirror();
+}
+function peer(){
+ pc=new RTCPeerConnection(ICE);
+ localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+ pc.ontrack=mediaTracks;
+ pc.onicecandidate=async e=>{
+  if(!e.candidate||!activeCall)return;
+  const key=JSON.stringify(e.candidate.toJSON());if(seenIce.has(key))return;seenIce.add(key);
+  const {error}=await indianChatSupabase.from('ic_call_signals').insert({call_id:activeCall.id,sender_id:indianChatCurrentUserId,candidate:e.candidate.toJSON()});
+  if(error)console.warn('ICE send failed:',error.message);
+ };
+ pc.onconnectionstatechange=()=>{
+  if(!pc)return;
+  if(pc.connectionState==='connected')ui('Connected');
+  else if(pc.connectionState==='failed')ui('Connection failed — network/TURN relay required');
+  else if(pc.connectionState==='disconnected')ui('Reconnecting…');
+ };
+ pc.oniceconnectionstatechange=()=>{if(pc&&pc.iceConnectionState==='failed')ui('Network connection failed — TURN server required');};
+}
+async function addRemoteIce(candidate){
+ if(!pc||!candidate)return;
+ if(!pc.remoteDescription){pendingIce.push(candidate);return;}
+ try{await pc.addIceCandidate(new RTCIceCandidate(candidate));}catch(e){console.warn('ICE candidate:',e.message);}
+}
+async function flushIce(){const q=pendingIce.splice(0);for(const c of q)await addRemoteIce(c);}
+async function listenSignals(){
+ const id=activeCall.id;
+ signalChannel=indianChatSupabase.channel('ic-signal-'+id)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'ic_call_signals',filter:'call_id=eq.'+id},p=>{if(p.new.sender_id!==indianChatCurrentUserId)addRemoteIce(p.new.candidate);})
+  .subscribe(async status=>{if(status==='SUBSCRIBED'){
+    const {data,error}=await indianChatSupabase.from('ic_call_signals').select('sender_id,candidate').eq('call_id',id);
+    if(error)console.warn('ICE history load:',error.message);
+    else for(const row of (data||[]))if(row.sender_id!==indianChatCurrentUserId)await addRemoteIce(row.candidate);
+  }});
+}
+async function listenCall(){
+ callChannel=indianChatSupabase.channel('ic-callstate-'+activeCall.id)
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'ic_calls',filter:'id=eq.'+activeCall.id},async p=>{
+   const r=p.new;
+   if(isCaller&&r.answer&&pc&&!pc.currentRemoteDescription){try{await pc.setRemoteDescription(new RTCSessionDescription(r.answer));await flushIce();ui('Connecting…');}catch(e){console.error('Set answer failed',e);}}
+   if(['ended','declined','missed'].includes(r.status)){ui(r.status==='declined'?'Call declined':'Call ended');setTimeout(cleanup,700);}
+  }).subscribe();
+}
+window.startIndianChatCall=async video=>{
+ if(!indianChatSupabase||!indianChatCurrentUserId||!indianChatPeerId){toast('Pehle kisi user ki chat kholein.');return;}
+ if(await icIsPeerBlocked(indianChatPeerId)||await icHasBlockedMe(indianChatPeerId)){toast('Is user ke saath calls block hain.');return;}
+ if(activeCall){toast('Call pehle se chal rahi hai.');return;}
+ try{
+  isVideo=!!video;isCaller=true;facing='user';pendingIce=[];seenIce.clear();ending=false;
+  await media(isVideo);$('icCallPeerName').textContent=$('chatName').textContent;ui('Preparing call…');peer();
+  const offer=await pc.createOffer();
+  const {data,error}=await indianChatSupabase.from('ic_calls').insert({caller_id:indianChatCurrentUserId,callee_id:indianChatPeerId,call_type:isVideo?'video':'audio',status:'ringing',offer}).select().single();
+  if(error)throw error;activeCall=data;
+  await listenSignals();await listenCall();
+  await pc.setLocalDescription(offer);ui('Ringing…');
+ }catch(e){console.error(e);toast('Call shuru nahi hui: '+(e.message||e));await cleanup();}
+};
+window.answerIndianChatCall=async()=>{
+ if(!activeCall)return;$('icIncomingCall').classList.remove('open');
+ try{
+  isCaller=false;pendingIce=[];seenIce.clear();await media(isVideo);$('icCallPeerName').textContent=$('icIncomingName').textContent;peer();
+  await pc.setRemoteDescription(new RTCSessionDescription(activeCall.offer));await listenSignals();await flushIce();
+  const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
+  const {error}=await indianChatSupabase.from('ic_calls').update({answer,status:'accepted'}).eq('id',activeCall.id);if(error)throw error;
+  await listenCall();ui('Connecting…');
+ }catch(e){toast('Call connect nahi hui: '+(e.message||e));await window.endIndianChatCall();}
+};
+window.declineIndianChatCall=async()=>{if(activeCall)await indianChatSupabase.from('ic_calls').update({status:'declined'}).eq('id',activeCall.id);await cleanup();};
+window.endIndianChatCall=async()=>{if(ending)return;ending=true;const c=activeCall;if(c)try{await indianChatSupabase.from('ic_calls').update({status:'ended'}).eq('id',c.id);}catch(e){console.warn(e);}await cleanup();};
+async function cleanup(){if(pc){pc.ontrack=null;pc.close();pc=null;}remoteStream=null;if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}closeChannels();$('icCallOverlay').classList.remove('open');$('icIncomingCall').classList.remove('open');$('icCallRemote').srcObject=null;$('icCallRemoteAudio').srcObject=null;$('icCallLocal').srcObject=null;activeCall=null;isCaller=false;isVideo=false;isMuted=false;pendingIce=[];seenIce.clear();$('icCallMute').textContent='🎙';ending=false;}
+window.toggleIndianChatMute=()=>{if(!localStream)return;isMuted=!isMuted;localStream.getAudioTracks().forEach(t=>t.enabled=!isMuted);$('icCallMute').textContent=isMuted?'🔇':'🎙';};
+window.flipIndianChatCamera=async()=>{
+ if(!localStream||!isVideo||!pc)return;
+ const nextFacing=facing==='user'?'environment':'user';
+ try{
+  let constraints={audio:false,video:{facingMode:{exact:nextFacing},width:{ideal:1280},height:{ideal:720}}};
+  let st;
+  try{st=await navigator.mediaDevices.getUserMedia(constraints);}
+  catch(firstError){
+   const devices=await navigator.mediaDevices.enumerateDevices();
+   const cams=devices.filter(d=>d.kind==='videoinput');
+   const target=cams.find(d=>nextFacing==='environment'?/back|rear|environment/i.test(d.label):/front|user|facetime/i.test(d.label));
+   if(!target)throw firstError;
+   st=await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:{exact:target.deviceId},width:{ideal:1280},height:{ideal:720}}});
+  }
+  const tr=st.getVideoTracks()[0];
+  if(!tr)throw Error('Camera track nahi mila.');
+  const sender=pc.getSenders().find(x=>x.track?.kind==='video');
+  if(sender)await sender.replaceTrack(tr);
+  localStream.getVideoTracks().forEach(t=>{t.stop();localStream.removeTrack(t)});
+  localStream.addTrack(tr);facing=nextFacing;
+  $('icCallLocal').srcObject=localStream;
+  updateLocalPreviewMirror();
+ }catch(e){toast('Camera switch nahi hua: '+(e.message||e));}
+};
+function startListener(){
+ if(!indianChatSupabase||!indianChatCurrentUserId)return;
+ if(incomingChannel)indianChatSupabase.removeChannel(incomingChannel);
+ incomingChannel=indianChatSupabase.channel('ic-incoming-'+indianChatCurrentUserId)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'ic_calls',filter:'callee_id=eq.'+indianChatCurrentUserId},p=>{
+   const r=p.new;if(r.status!=='ringing'||activeCall)return;activeCall=r;isVideo=r.call_type==='video';
+   $('icIncomingName').textContent='Incoming call';$('icIncomingType').textContent=isVideo?'Incoming video call':'Incoming audio call';$('icIncomingCall').classList.add('open');
+  }).subscribe();
+}
+window.icStartCallListener=startListener;
+})();
+</script>
+<style id="ic-legal-safety-style">
+.ic-safety-page{display:none;position:fixed;inset:0;z-index:400000;background:#fff;color:#182321;overflow:auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom))}
+.ic-safety-page.open{display:block}.ic-safety-head{display:flex;align-items:center;gap:12px;position:sticky;top:-18px;background:#fff;padding:8px 0 14px;z-index:2;border-bottom:1px solid #e7ecea}
+.ic-safety-head button{border:0;background:none;font-size:26px;color:#075e54}.ic-safety-head b{font-size:19px}
+.ic-safety-page h3{font-size:16px;margin:20px 0 7px;color:#075e54}.ic-safety-page p,.ic-safety-page li{font-size:14px;line-height:1.55;color:#46534f}
+.ic-safety-page .feature-btn{margin-top:10px}.ic-safety-listrow{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid #edf0ee}.ic-safety-listrow .grow{flex:1;min-width:0}.ic-safety-listrow small{display:block;color:#71807a;margin-top:3px}.ic-safety-listrow button{border:0;border-radius:9px;padding:9px 12px;background:#e8f5ef;color:#075e54;font-weight:700}
+</style>
+<div class="ic-safety-page" id="icLegalPage"><div class="ic-safety-head"><button onclick="closeIcSafetyPages()">‹</button><b id="icLegalTitle">Privacy Policy</b></div><div id="icLegalBody"></div></div>
+<div class="ic-safety-page" id="icSafetyPage"><div class="ic-safety-head"><button onclick="closeIcSafetyPages()">‹</button><b>Safety & Help</b></div><div id="icSafetyBody"></div></div>
+<div class="ic-safety-page" id="icBlockedPage"><div class="ic-safety-head"><button onclick="closeIcSafetyPages()">‹</button><b>Blocked contacts</b></div><div id="icBlockedList"></div></div>
+<div class="ic-safety-page" id="icAdminPage"><div class="ic-safety-head"><button onclick="closeIcSafetyPages()">‹</button><b>Admin complaints</b></div><div id="icAdminBody"></div></div>
+<script id="ic-legal-block-report-delete">
+let icBlockedUserIds=new Set();
+function closeIcSafetyPages(){document.querySelectorAll('.ic-safety-page').forEach(x=>x.classList.remove('open'));}
+async function loadIcBlockedUsers(){
+ if(!indianChatSupabase||!indianChatCurrentUserId){icAppToast('Login session nahi mili. Dobara login karein.');return false;}
+ const {data,error}=await indianChatSupabase.from('user_blocks').select('blocked_id').eq('blocker_id',indianChatCurrentUserId);
+ if(error){console.error('Blocked users load:',error);icAppToast('Blocked list load nahi hui: '+error.message);return false;}
+ icBlockedUserIds=new Set((data||[]).map(x=>String(x.blocked_id)));
+ return true;
+}
+async function icIsPeerBlocked(peerId){
+ if(!peerId||!indianChatCurrentUserId)return false;
+ if(icBlockedUserIds.has(String(peerId)))return true;
+ const {data,error}=await indianChatSupabase.from('user_blocks').select('blocked_id').eq('blocker_id',indianChatCurrentUserId).eq('blocked_id',peerId).maybeSingle();
+ if(error){console.error('Block status check:',error);icAppToast('Block status check nahi ho paya: '+error.message);return false;}
+ if(data){icBlockedUserIds.add(String(peerId));return true;}return false;
+}
+async function icHasBlockedMe(peerId){
+ if(!peerId||!indianChatCurrentUserId)return false;
+ const {data,error}=await indianChatSupabase.from('user_blocks').select('blocked_id').eq('blocker_id',peerId).eq('blocked_id',indianChatCurrentUserId).maybeSingle();
+ if(error){console.error('Incoming block check:',error);return false;}
+ return !!data;
+}
+function icPeerConfirm(title,description,actionLabel){
+ return new Promise(resolve=>{
+  const box=document.getElementById('icAppDialog');box.innerHTML='';
+  const card=document.createElement('div');card.className='ic-dialog-card';
+  const h=document.createElement('h3');h.textContent=title;
+  const p=document.createElement('p');p.textContent=description;p.style.cssText='font-size:14px;line-height:1.45;color:#667572;margin:0';
+  const actions=document.createElement('div');actions.className='ic-dialog-actions';
+  const cancel=document.createElement('button');cancel.textContent='Cancel';
+  const yes=document.createElement('button');yes.className='primary';yes.textContent=actionLabel;
+  const finish=v=>{box.classList.remove('open');resolve(v)};
+  cancel.onclick=()=>finish(false);yes.onclick=()=>finish(true);
+  actions.append(cancel,yes);card.append(h,p,actions);box.append(card);box.classList.add('open');
+ });
+}
+async function icBlockPeer(peerId){
+ if(!peerId||peerId===indianChatCurrentUserId)return;
+ if(!indianChatSupabase||!indianChatCurrentUserId){icAppToast('Pehle login karein.');return;}
+ if(await icIsPeerBlocked(peerId)){icAppToast('This contact is already blocked.');return;}
+ const who=document.getElementById('chatName')?.textContent||'this contact';
+ if(!await icPeerConfirm('Block '+who+'?', 'Blocked contact aapko message ya call nahi kar payega. Aap baad mein unblock kar sakte hain.','Block'))return;
+ const {data,error}=await indianChatSupabase.from('user_blocks').insert({blocker_id:indianChatCurrentUserId,blocked_id:peerId}).select('blocked_id').single();
+ if(error){console.error('Block insert failed:',error);icAppToast('Block nahi hua. Supabase user_blocks policy check karein: '+error.message);return;}
+ icBlockedUserIds.add(String(data?.blocked_id||peerId));
+ icAppToast(who+' has been blocked');
+ if(indianChatPeerId===peerId)await icRefreshChatBlockUI();
+}
+async function icUnblockPeer(peerId,fromList=false){
+ if(!peerId||!indianChatSupabase||!indianChatCurrentUserId){icAppToast('Login session nahi mili.');return;}
+ const who=document.getElementById('chatName')?.textContent||'this contact';
+ if(!await icPeerConfirm('Unblock '+who+'?', 'Is contact ko dobara aapko message aur call karne diya jayega.','Unblock'))return;
+ const {data,error}=await indianChatSupabase.from('user_blocks').delete().eq('blocker_id',indianChatCurrentUserId).eq('blocked_id',peerId).select('blocked_id');
+ if(error){console.error('Unblock failed:',error);icAppToast('Unblock nahi hua: '+error.message);return;}
+ if(!data||!data.length){await loadIcBlockedUsers();if(!icBlockedUserIds.has(String(peerId))){icAppToast('This contact is already unblocked.');}else{icAppToast('Unblock nahi hua. Policy check karein.');}return;}
+ icBlockedUserIds.delete(String(peerId));icAppToast(who+' has been unblocked');
+ if(indianChatPeerId===peerId)await icRefreshChatBlockUI();
+ if(fromList)await openBlockedUsers(false);
+}
+async function icRefreshChatBlockUI(){
+ const peer=indianChatPeerId;if(!peer)return;
+ const blocked=await icIsPeerBlocked(peer);
+ const blockedByPeer=await icHasBlockedMe(peer);
+ const footer=document.getElementById('icBlockedChatFooter');
+ const sendbar=document.querySelector('#chatView .sendbar');
+ const recording=document.getElementById('icRecordingLabel');
+ const mediaMenu=document.getElementById('icMediaMenu');
+ const box=document.getElementById('messages');
+ if(footer)footer.hidden=!blocked;
+ const cannotMessage=blocked||blockedByPeer;
+ if(sendbar)sendbar.style.display=cannotMessage?'none':'flex';
+ if(recording)recording.style.display=cannotMessage?'none':'';
+ if(mediaMenu)mediaMenu.classList.remove('open');
+ const callButtons=document.querySelectorAll('#chatView .ic-call-head-actions button');
+ callButtons.forEach((b,i)=>{const disabled=cannotMessage&&i>0;b.disabled=disabled;b.style.opacity=disabled?'.35':'';b.style.pointerEvents=disabled?'none':'';});
+ document.querySelectorAll('#messages .ic-blocked-chat-note-inline').forEach(n=>n.remove());
+ if(blockedByPeer&&box){
+   let blockerName='This person';
+   try{const {data}=await indianChatSupabase.from('user_directory').select('display_name').eq('user_id',peer).maybeSingle();if(data?.display_name)blockerName=data.display_name;}catch(e){console.warn('Blocker name unavailable',e);}
+   const note=document.createElement('div');note.className='ic-blocked-chat-note-inline';
+   note.textContent=blockerName+" has blocked you. You cannot message them.";
+   box.appendChild(note);
+ }else if(blocked&&box){
+   const note=document.createElement('div');note.className='ic-blocked-chat-note-inline';note.textContent='You blocked this person. Tap Unblock to message them again.';box.appendChild(note);
+ }
+}
+async function openBlockedUsers(reload=true){
+ if(reload&&!await loadIcBlockedUsers())return;
+ const box=document.getElementById('icBlockedList');box.innerHTML='';
+ if(!icBlockedUserIds.size){box.innerHTML='<p style="padding:20px;color:#667572">You haven’t blocked anyone.</p>';}
+ for(const uid of icBlockedUserIds){
+  const row=document.createElement('div');row.className='ic-safety-listrow';
+  const label=document.createElement('div');label.className='grow';label.textContent='IndianChat contact';
+  const sub=document.createElement('small');sub.textContent='Blocked contact';label.appendChild(sub);
+  const btn=document.createElement('button');btn.textContent='Unblock';btn.onclick=()=>icUnblockPeer(uid,true);
+  row.append(label,btn);box.appendChild(row);
+ }
+ document.getElementById('icBlockedPage').classList.add('open');
+}
+async function openPeerSafetyMenu(){
+ if(!indianChatPeerId)return;
+ const blocked=await icIsPeerBlocked(indianChatPeerId);
+ const who=document.getElementById('chatName')?.textContent||'Contact';
+ const box=document.getElementById('icAppDialog');box.innerHTML='';
+ const card=document.createElement('div');card.className='ic-dialog-card';
+ const h=document.createElement('h3');h.textContent=who;
+ const actions=document.createElement('div');actions.style.cssText='display:grid;gap:9px;margin-top:14px';
+ const add=(label,fn,danger=false)=>{const b=document.createElement('button');b.textContent=label;b.style.cssText='width:100%;text-align:left;border-radius:10px;padding:13px 14px;background:'+(danger?'#fff0ef':'#f0f5f3')+';color:'+(danger?'#b3261e':'#075e54');b.onclick=()=>{box.classList.remove('open');fn()};actions.appendChild(b);};
+ add(blocked?'Unblock':'Block',()=>blocked?icUnblockPeer(indianChatPeerId):icBlockPeer(indianChatPeerId),!blocked);
+ add('Report',()=>reportIndianChatUser(indianChatPeerId));
+ add('Cancel',()=>box.classList.remove('open'));
+ card.append(h,actions);box.append(card);box.classList.add('open');
+}
+async function reportIndianChatUser(peerId){
+ const reason=prompt('Report ka reason likhein (spam, abuse, fraud, harassment, etc.):');
+ if(!reason||!reason.trim())return;
+ const details=prompt('Extra details (optional):')||'';
+ const {error}=await indianChatSupabase.from('user_reports').insert({reporter_id:indianChatCurrentUserId,reported_user_id:peerId,reason:reason.trim().slice(0,500),details:details.trim().slice(0,2000),status:'open'});
+ if(error){icAppToast('Report submit nahi hui: '+error.message+' — SQL setup check karein.');return;}
+ icAppToast('Report submit ho gayi. Admin review karega.');
+}
+function openLegalPage(kind){
+ const title=document.getElementById('icLegalTitle'),body=document.getElementById('icLegalBody');
+ title.textContent=kind==='privacy'?'Privacy Policy':'Terms & Conditions';
+ if(kind==='privacy')body.innerHTML=`
+ <p><b>Last updated: 16 December 2026</b></p>
+ <p>IndianChat ek independent messaging service hai. Yeh policy batati hai ki service chalane ke liye kaunsi information process ho sakti hai. Publish karne se pehle developer ko apna legal contact, business identity, hosting providers aur retention periods yahan verify karke bharne honge.</p>
+ <h3>Information we process</h3><ul><li>Account identity aur sign-in provider se milne wali basic profile details.</li><li>Mobile number, display name, profile photo aur bio, agar aap provide karein.</li><li>Messages, media, stories, call signalling, delivery/read status aur reports, service features ke liye.</li><li>Camera, microphone aur photo/file access sirf jab aap sambandhit feature use karte hain.</li><li>Basic technical, security aur diagnostic information jo hosting/auth providers process kar sakte hain.</li></ul>
+ <h3>How we use information</h3><p>Account banana, chats/calls/stories chalana, abuse aur spam rokna, reports review karna, service secure rakhna aur support dena.</p>
+ <h3>Sharing and service providers</h3><p>Data Supabase/auth, database, storage, hosting aur notification providers ke through process ho sakta hai. Developer ko launch se pehle actual providers, data locations aur any third-party SDKs ki complete list yahan add karni hogi. Hum personal data ko ads ke liye bechne ka daawa nahi karte; actual integrations ke mutabik policy update karna zaroori hai.</p>
+ <h3>Retention and deletion</h3><p>Data utni der rakha jayega jitni service, security, legal compliance aur dispute handling ke liye zaroori ho. Account deletion request bhejne ke liye Settings mein Delete account use karein. Request submit hona turant account deletion nahi hai; secure server-side deletion workflow aur applicable legal retention exceptions lagu honge.</p>
+ <h3>Your choices and safety</h3><p>Aap profile details edit, users block/report aur account deletion request kar sakte hain. Data access/correction/deletion ya grievance ke liye app ke Help/Report section se contact karein. Publish karne se pehle grievance officer ka naam, email aur response timeline yahan add karna anivarya hai.</p>
+ <h3>Children and changes</h3><p>Service ko applicable age rules ke mutabik hi use karein. Policy changes hone par updated date yahan dikhayi jayegi.</p>
+ <h3>Developer contact — launch se pehle bharna zaroori</h3><p>Developer/legal entity: [Apna legal naam ya business naam bharein]<br>Grievance contact: [Working support email bharein]<br>Address: [Business correspondence address bharein]</p>`;
+ else body.innerHTML=`
+ <p><b>Last updated: 16 December 2026</b></p>
+ <p>IndianChat use karke aap in Terms ko follow karne par sahmat hote hain. Launch se pehle developer ko legal identity aur support contact complete karna hoga.</p>
+ <h3>Acceptable use</h3><ul><li>Fraud, scams, threats, harassment, spam ya illegal content share na karein.</li><li>Kisi aur ki identity, photo, phone number ya intellectual property ka misuse na karein.</li><li>Account credentials secure rakhein aur apne account se hone wali activity ke liye zimmedar rahein.</li><li>App ko hack, disrupt, reverse engineer ya unauthorized access ke liye use na karein.</li></ul>
+ <h3>Messages, calls and user content</h3><p>Aap apne content ke adhikar rakhte hain. Aap humein sirf service operate karne ke liye content store/transmit karne ka limited permission dete hain. Messages aur media ka retention/deletion Privacy Policy aur applicable law ke mutabik hoga.</p>
+ <h3>Blocking, reports and enforcement</h3><p>Aap kisi user ko block ya report kar sakte hain. Reports review ke baad account restrictions ya removal ho sakta hai. Emergency ya legally valid requests par applicable law follow kiya jayega.</p>
+ <h3>Availability and liability</h3><p>Service as available provide hoti hai; uninterrupted availability ki guarantee nahi. Applicable law ke tahat jo liability exclude nahi ki ja sakti, woh exclude nahi hoti.</p>
+ <h3>Contact and changes</h3><p>Support/grievance email: [Working support email bharein]. Updated Terms app mein publish honge. Continue use karna updated Terms ki acceptance maana ja sakta hai, jahan law allow karta hai.</p>`;
+ document.getElementById('icLegalPage').classList.add('open');
+}
+function openSafetyPage(){
+ document.getElementById('icSafetyBody').innerHTML=`
+ <h3>Help & Support / Complaint</h3>
+ <p>Apni dikkat ya shikayat yahan bhejein. Complaint sirf authorized admin dekh sakta hai.</p>
+ <label style="display:block;font-weight:700;margin:12px 0 6px">Complaint category</label>
+ <select id="icSupportCategory" style="width:100%;padding:12px;border:1px solid #d8e2df;border-radius:10px">
+  <option>Account / Login problem</option><option>Chat / Message problem</option><option>Abuse / Harassment</option><option>Photo / Video complaint</option><option>Payment / Other problem</option><option>Other</option>
+ </select>
+ <label style="display:block;font-weight:700;margin:12px 0 6px">Complaint details</label>
+ <textarea id="icSupportDetails" rows="5" maxlength="3000" placeholder="Apni problem yahan likhein..." style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #d8e2df;border-radius:10px"></textarea>
+ <button class="feature-btn" type="button" onclick="icSubmitSupportTicket()" style="background:#075e54;color:white;padding:12px 16px;border:0;border-radius:10px;font-weight:700">Submit complaint</button>
+ <h3>My complaints</h3><div id="icMySupportTickets"><p>Apni complaints dekhne ke liye Load dabayein.</p></div>
+ <button class="feature-btn" type="button" onclick="icLoadMySupportTickets()">Load my complaints</button>
+ <h3>Report a user</h3><p>Kisi chat ko kholkar upar ⋮ dabayein aur Report chunein. Report admin review ke liye submit hogi.</p>
+ <h3>Block / Unblock</h3><p>Chat ke upar ⋮ se user block ya unblock karein. Blocked contacts ki list Settings mein milegi.</p>
+ <p><b>Safety:</b> Dhamki ya turant khatre ki sthiti mein local emergency services se bhi sampark karein.</p>`;
+ document.getElementById('icSafetyPage').classList.add('open');
+}
+async function icSubmitSupportTicket(){
+ if(!indianChatCurrentUserId){icAppToast('Pehle login karein.');return;}
+ const category=document.getElementById('icSupportCategory')?.value||'Other';
+ const details=(document.getElementById('icSupportDetails')?.value||'').trim();
+ if(details.length<5){icAppToast('Complaint mein thodi aur detail likhein.');return;}
+ const {data,error}=await indianChatSupabase.from('ic_support_tickets').insert({user_id:indianChatCurrentUserId,category,details,status:'open'}).select('id').single();
+ if(error){icAppToast('Complaint submit nahi hui: '+error.message+' — pehle saath wali SQL file Supabase mein chalayein.');return;}
+ document.getElementById('icSupportDetails').value='';
+ icAppToast('Complaint submit ho gayi. Ticket #'+data.id+'; admin review karega.');
+ await icLoadMySupportTickets();
+}
+async function icLoadMySupportTickets(){
+ const box=document.getElementById('icMySupportTickets');if(!box)return;
+ const {data,error}=await indianChatSupabase.from('ic_support_tickets').select('id,category,details,status,admin_reply,created_at,updated_at').eq('user_id',indianChatCurrentUserId).order('created_at',{ascending:false}).limit(30);
+ if(error){box.textContent='Complaints load nahi hui: '+error.message+' — SQL setup check karein.';return;}
+ box.innerHTML='';
+ if(!data?.length){box.textContent='Abhi koi complaint nahi hai.';return;}
+ data.forEach(t=>{const card=document.createElement('div');card.style.cssText='padding:12px;margin:10px 0;border:1px solid #e3ebe8;border-radius:10px';
+ const title=document.createElement('b');title.textContent='Ticket #'+t.id+' · '+t.category;
+ const status=document.createElement('div');status.style.cssText='font-size:13px;color:#087b68;margin:5px 0';status.textContent='Status: '+t.status;
+ const detail=document.createElement('p');detail.textContent=t.details;
+ card.append(title,status,detail);
+ if(t.admin_reply){const reply=document.createElement('p');reply.style.cssText='background:#eef8f4;padding:9px;border-radius:8px';reply.textContent='Admin reply: '+t.admin_reply;card.append(reply);}
+ box.append(card);});
+}
+async function requestAccountDeletion(){
+ if(!indianChatCurrentUserId)return;
+ const confirmation=prompt('Account deletion request bhejne ke liye DELETE likhein:');
+ if(confirmation!=='DELETE')return;
+ const reason=prompt('Optional: deletion ka reason likhein:')||'';
+ const {error}=await indianChatSupabase.from('account_deletion_requests').insert({user_id:indianChatCurrentUserId,reason:reason.trim().slice(0,1000),status:'pending'});
+ if(error){icAppToast('Request submit nahi hui: '+error.message+' — Supabase SQL setup zaroori hai.');return;}
+ icAppToast('Deletion request submit ho gayi. Account tab tak active rahega jab tak secure server-side deletion process complete na ho.');
+}
+let icAdminSupportChannel=null;
+function icStartAdminSupportNotifications(){
+ if(icAdminSupportChannel||!indianChatCurrentUserId)return;
+ icAdminSupportChannel=indianChatSupabase.channel('ic-admin-support-'+indianChatCurrentUserId)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'ic_support_tickets'},payload=>{
+   icAppToast('🔔 Nayi support complaint aayi hai. Admin Panel kholkar dekhein.');
+  }).subscribe();
+}
+async function icAdminBanUser(userId){
+ if(!indianChatSupabase||!indianChatCurrentUserId||!userId){icAppToast('Admin login ya target user ID nahi mili.');return;}
+ if(String(userId)===String(indianChatCurrentUserId)){icAppToast('Apne aap ko ban nahi kar sakte.');return;}
+ try{
+  const reason=prompt('Ban ka reason likhein:','Community Guidelines violation');
+  if(!reason||!reason.trim())return;
+  const choice=prompt('Ban duration likhein: 1 = 1 din, 7 = 7 din, 30 = 30 din, P = Permanent','7');
+  if(!choice)return;
+  let expires=null;const days=Number(choice.trim());
+  if(choice.trim().toUpperCase()!=='P'){
+   if(![1,7,30].includes(days)){icAppToast('Sirf 1, 7, 30 ya P chunein.');return;}
+   expires=new Date(Date.now()+days*86400000).toISOString();
+  }
+  const {error}=await indianChatSupabase.from('ic_account_suspensions').upsert({user_id:userId,reason:reason.trim().slice(0,1000),expires_at:expires,created_by:indianChatCurrentUserId},{onConflict:'user_id'});
+  if(error){console.error('Admin ban failed:',error);icAppToast('Ban nahi hua: '+error.message+' (SQL policies/table check karein)');return;}
+  icAppToast(expires?'User '+days+' din ke liye ban hua.':'User permanently suspended hua.');
+  await openAdminComplaints(false);
+ }catch(e){console.error('Admin ban exception:',e);icAppToast('Ban error: '+(e?.message||e));}
+}
+async function icAdminUnbanUser(userId){
+ if(!indianChatSupabase||!userId){icAppToast('User ID nahi mili.');return;}
+ if(!await icPeerConfirm('Unban user?','Is user ki suspension hata di jayegi.','Unban'))return;
+ try{
+  const {data,error}=await indianChatSupabase.from('ic_account_suspensions').delete().eq('user_id',userId).select('user_id');
+  if(error){console.error('Admin unban failed:',error);icAppToast('Unban nahi hua: '+error.message+' (SQL policies check karein)');return;}
+  if(!data||!data.length){icAppToast('Unban nahi hua: record nahi mila ya delete permission nahi hai.');return;}
+  icAppToast('User ka ban hata diya gaya.');
+  await openAdminComplaints(false);
+ }catch(e){console.error('Admin unban exception:',e);icAppToast('Unban error: '+(e?.message||e));}
+}
+async function icAdminSetTicketStatus(ticketId,status){
+ const {error}=await indianChatSupabase.from('ic_support_tickets').update({status,updated_at:new Date().toISOString()}).eq('id',ticketId);
+ if(error){icAppToast('Status update nahi hua: '+error.message);return;}
+ await openAdminComplaints(false);
+}
+async function icAdminReplyTicket(ticketId){
+ const reply=prompt('User ko jawab likhein:');if(!reply||!reply.trim())return;
+ const {error}=await indianChatSupabase.from('ic_support_tickets').update({admin_reply:reply.trim().slice(0,3000),status:'answered',updated_at:new Date().toISOString()}).eq('id',ticketId);
+ if(error){icAppToast('Reply save nahi hua: '+error.message);return;}
+ icAppToast('Jawab user ko bhej diya gaya.');await openAdminComplaints(false);
+}
+async function openAdminComplaints(showPage=true){
+ const {data:profile,error:profileError}=await indianChatSupabase.from('profiles').select('is_admin').eq('user_id',indianChatCurrentUserId).maybeSingle();
+ if(profileError||!profile?.is_admin){icAppToast('Admin access nahi hai.');return;}
+ const box=document.getElementById('icAdminBody');box.innerHTML='<p>Complaints load ho rahi hain…</p>';
+ if(showPage)document.getElementById('icAdminPage').classList.add('open');
+ const [tickets,reports,deletions,bans]=await Promise.all([
+  indianChatSupabase.from('ic_support_tickets').select('id,user_id,category,details,status,admin_reply,created_at').order('created_at',{ascending:false}).limit(100),
+  indianChatSupabase.from('user_reports').select('id,reporter_id,reported_user_id,reason,details,status,created_at').order('created_at',{ascending:false}).limit(100),
+  indianChatSupabase.from('account_deletion_requests').select('id,user_id,reason,status,created_at').order('created_at',{ascending:false}).limit(100),
+  indianChatSupabase.from('ic_account_suspensions').select('user_id,reason,expires_at,created_at').order('created_at',{ascending:false}).limit(100)
+ ]);
+ box.innerHTML='';
+ const err=[tickets,reports,deletions,bans].find(x=>x.error);
+ if(err){box.textContent='Admin data load nahi hua: '+err.error.message+' — saath wali SQL file Supabase mein chalayein.';return;}
+ const heading=t=>{const h=document.createElement('h3');h.textContent=t;box.append(h);};
+ heading('Help & Support tickets');
+ if(!(tickets.data||[]).length){const p=document.createElement('p');p.textContent='Abhi koi support complaint nahi.';box.append(p);}
+ (tickets.data||[]).forEach(t=>{
+  const card=document.createElement('div');card.style.cssText='padding:12px;margin:10px 0;border:1px solid #dce7e3;border-radius:12px';
+  const h=document.createElement('b');h.textContent='Ticket #'+t.id+' · '+t.category;
+  const meta=document.createElement('small');meta.style.cssText='display:block;color:#667572;margin:5px 0';meta.textContent='User: '+t.user_id+' · '+new Date(t.created_at).toLocaleString()+' · '+t.status;
+  const d=document.createElement('p');d.textContent=t.details;
+  const reply=document.createElement('p');reply.textContent=t.admin_reply?'Previous reply: '+t.admin_reply:'No reply yet';
+  const actions=document.createElement('div');actions.style.cssText='display:flex;gap:7px;flex-wrap:wrap';
+  [['Reply',()=>icAdminReplyTicket(t.id)],['Checking',()=>icAdminSetTicketStatus(t.id,'checking')],['Solved',()=>icAdminSetTicketStatus(t.id,'solved')]].forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;b.style.cssText='padding:8px 10px;border:0;border-radius:8px;background:#e7f3ef;color:#075e54';actions.append(b);});
+  card.append(h,meta,d,reply,actions);box.append(card);
+ });
+ heading('User reports — Warning / Ban');
+ if(!(reports.data||[]).length){const p=document.createElement('p');p.textContent='Abhi koi user report nahi hai. Nayi report aane par Ban button yahan dikhega.';box.append(p);}
+ (reports.data||[]).forEach(r=>{
+  const card=document.createElement('div');card.style.cssText='padding:12px;margin:10px 0;border:1px solid #e5e9e7;border-radius:12px';
+  const h=document.createElement('b');h.textContent=r.reason+' · '+r.status;
+  const d=document.createElement('p');d.textContent='Reporter: '+r.reporter_id+' | Reported user: '+r.reported_user_id+(r.details?' | '+r.details:'');
+  const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+  const ban=document.createElement('button');ban.textContent='Ban user';ban.onclick=()=>icAdminBanUser(r.reported_user_id);ban.style.cssText='padding:8px;border:0;border-radius:8px;background:#ffeded;color:#a11';
+  actions.append(ban);card.append(h,d,actions);box.append(card);
+ });
+ heading('Currently suspended accounts');
+ (bans.data||[]).forEach(b=>{const row=document.createElement('div');row.className='ic-safety-listrow';const label=document.createElement('div');label.className='grow';label.textContent=b.user_id+' — '+(b.expires_at?'Until '+new Date(b.expires_at).toLocaleString():'Permanent')+' · '+b.reason;const btn=document.createElement('button');btn.textContent='Unban';btn.onclick=()=>icAdminUnbanUser(b.user_id);row.append(label,btn);box.append(row);});
+ heading('Account deletion requests');
+ (deletions.data||[]).forEach(d=>{const p=document.createElement('p');p.textContent=d.status+' | user '+d.user_id+' | '+(d.reason||'No reason');box.append(p);});
+ icStartAdminSupportNotifications();
+}
+</script>
+
+
+<style id="ic-final-fixes-style">
+.ic-ban-screen{position:fixed;inset:0;z-index:999999;background:#f5f7f6;display:none;align-items:center;justify-content:center;padding:24px;text-align:center}.ic-ban-screen.open{display:flex}.ic-ban-card{width:100%;max-width:420px;background:#fff;border-radius:20px;padding:28px 22px;box-shadow:0 8px 30px #0002}.ic-ban-card h1{color:#b3261e;font-size:25px}.ic-ban-card p{line-height:1.55;color:#46534f}.ic-reply-preview{border-left:4px solid #128c7e;background:#edf5f2;padding:7px 9px;margin:-2px 0 7px;border-radius:5px;font-size:12px;color:#40514b}.ic-reply-bar{display:none;background:#e8f4ef;padding:8px 12px;border-left:4px solid #128c7e;align-items:center;gap:8px}.ic-reply-bar.show{display:flex}.ic-reply-bar .ic-reply-copy{flex:1;min-width:0;font-size:12px}.ic-reply-bar button{border:0;background:transparent;font-size:20px}
+.chat .avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}.chat .avatar{overflow:hidden}
+</style>
+<div class="ic-ban-screen" id="icBanScreen"><div class="ic-ban-card"><div style="font-size:48px">🔒</div><h1>Account Suspended</h1><p>Your account has been banned by the administrator.</p><p>You cannot send messages or use chat features while your account is suspended.</p></div></div>
+<div class="ic-reply-bar" id="icReplyBar"><div class="ic-reply-copy"><b id="icReplyName">Replying to</b><div id="icReplyText"></div></div><button type="button" onclick="icClearReply()" aria-label="Cancel reply">×</button></div>
+<script id="ic-final-fixes-script">
+// Final additive fixes: preserve the existing IndianChat app and its earlier features.
+let icReplyTarget=null;
+function icClearReply(){icReplyTarget=null;const bar=document.getElementById('icReplyBar');if(bar)bar.classList.remove('show');}
+function icStartReply(row){const body=String(row.body||'').startsWith('[[IC_REPLY]]')?(()=>{try{return JSON.parse(String(row.body).slice(12)).text||''}catch(e){return row.body}})():String(row.body||'');icReplyTarget={id:row.id,sender_id:row.sender_id,text:body.slice(0,500)};document.getElementById('icReplyName').textContent=row.sender_id===indianChatCurrentUserId?'You':'Replying to '+(document.getElementById('chatName')?.textContent||'user');document.getElementById('icReplyText').textContent=body||'Media';document.getElementById('icReplyBar').classList.add('show');document.getElementById('messageInput')?.focus();}
+const icOriginalAddMessageBubble=addMessageBubble;
+addMessageBubble=function(row){
+ let r=row;
+ if(String(row.body||'').startsWith('[[IC_REPLY]]')){try{const d=JSON.parse(String(row.body).slice(12));r={...row,body:d.text||'',__icReply:d.reply||null};}catch(e){}}
+ icOriginalAddMessageBubble(r);
+ const b=document.querySelector('[data-message-id="'+row.id+'"]');
+ if(b&&r.__icReply&&!b.querySelector('.ic-reply-preview')){const q=document.createElement('div');q.className='ic-reply-preview';q.textContent='↪ '+(r.__icReply.sender_id===indianChatCurrentUserId?'You':(document.getElementById('chatName')?.textContent||'User'))+': '+(r.__icReply.text||'Message');b.insertBefore(q,b.firstChild);}
+ if(b&&!b.dataset.replySwipe){b.dataset.replySwipe='1';let sx=0,sy=0,moved=false;b.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;moved=false;});b.addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(dx>65&&Math.abs(dx)>Math.abs(dy)*1.25){moved=true;icStartReply(row);}});}
+};
+const icOriginalSendMessage=sendMessage;
+sendMessage=async function(){const input=document.getElementById('messageInput');const value=input?.value?.trim();if(!value)return;if(!icReplyTarget){return icOriginalSendMessage();}if(!indianChatPeerId){icAppToast('Pehle chat kholo.');return;}if(await icIsPeerBlocked(indianChatPeerId)||await icHasBlockedMe(indianChatPeerId)){icAppToast('Is user ke saath messaging block hai.');return;}const {data:{session}}=await indianChatSupabase.auth.getSession();if(!session){icAppToast('Login session nahi mili.');return;}const body='[[IC_REPLY]]'+JSON.stringify({text:value,reply:icReplyTarget});const {data,error}=await indianChatSupabase.from('messages').insert({sender_id:session.user.id,recipient_id:indianChatPeerId,body}).select().single();if(error){icAppToast('Reply nahi bheja gaya: '+error.message);return;}addMessageBubble(data);input.value='';icClearReply();await loadChatList();};
+// Reply bar sits immediately above the composer.
+(function(){const bar=document.getElementById('icReplyBar'),send=document.querySelector('#chatView .sendbar');if(bar&&send)send.parentNode.insertBefore(bar,send);})();
+// Public directory mirrors profile name/photo so every member can see the same avatar.
+async function icSyncPublicProfile(){if(!indianChatSupabase||!indianChatCurrentUserId)return;const payload={user_id:indianChatCurrentUserId,display_name:icMyProfile.display_name||'IndianChat user',avatar_url:icMyProfile.avatar_url||null,updated_at:new Date().toISOString()};const {error}=await indianChatSupabase.from('user_directory').upsert(payload,{onConflict:'user_id'});if(error)console.warn('Public profile sync (check user_directory RLS):',error.message);}
+const icOriginalSaveProfile=saveProfile;
+saveProfile=async function(){
+ const before=icMyProfile?.display_name||'';
+ await icOriginalSaveProfile();
+ const msg=document.getElementById('profileSaveMsg');
+ if(msg?.textContent==='Profile save ho gayi.'){
+   const sync=await icSyncPublicProfile();
+   await icRefreshHomeAvatars();
+   if(sync===false) msg.textContent='Profile save ho gayi, lekin dusre users ko photo/naam dikhane ke liye user_directory SQL policy chahiye.';
+ }
+};
+async function icDeleteProfilePhoto(){
+ if(!indianChatCurrentUserId)return;
+ if(!await icPeerConfirm('Delete profile photo?','Your current profile photo will be removed for everyone.','Delete'))return;
+ const {error}=await indianChatSupabase.from('profiles').update({avatar_url:null}).eq('user_id',indianChatCurrentUserId);
+ if(error){icAppToast('Photo delete nahi hui: '+error.message);return;}
+ icMyProfile={...icMyProfile,avatar_url:null};
+ const preview=document.getElementById('profilePreview');if(preview)preview.removeAttribute('src');
+ const editor=document.getElementById('profileEditor');if(editor)delete editor.dataset.avatarUrl;
+ const ok=await icSyncPublicProfile();await icRefreshHomeAvatars();
+ icAppToast(ok?'Profile photo deleted.':'Photo apne profile se delete hui; public directory SQL policy check karein.');
+}
+
+const icOriginalUploadProfilePhoto=uploadProfilePhoto;
+uploadProfilePhoto=async function(file){
+ if(!file)return;
+ await icOriginalUploadProfilePhoto(file);
+ const url=document.getElementById('profileEditor')?.dataset.avatarUrl;
+ if(url){icMyProfile={...icMyProfile,avatar_url:url};const ok=await icSyncPublicProfile();await icRefreshHomeAvatars();if(!ok)icAppToast('Photo upload ho gayi, par public directory SQL policy ki wajah se dusron ko nahi dikhegi.');}
+};
+async function icRefreshHomeAvatars(){if(!indianChatSupabase||!indianChatList?.length)return;const ids=indianChatList.map(x=>x.peer_id).filter(Boolean);if(!ids.length)return;const {data,error}=await indianChatSupabase.from('user_directory').select('user_id,display_name,avatar_url').in('user_id',ids);if(error){console.warn('Home avatars load:',error.message);return;}const map={};(data||[]).forEach(x=>map[String(x.user_id)]=x);document.querySelectorAll('#chatList .chat').forEach(node=>{const phoneName=node.dataset.name||'';const c=indianChatList.find(x=>String(x.peer_phone||'').toLowerCase()===phoneName);const d=map[String(c?.peer_id)];if(!d)return;const av=node.querySelector('.avatar');if(av){av.innerHTML='';if(d.avatar_url){const img=document.createElement('img');img.src=d.avatar_url;img.alt='';img.onerror=()=>{av.textContent=(d.display_name||'IC').slice(0,2).toUpperCase();};av.appendChild(img);}else av.textContent=(d.display_name||'IC').slice(0,2).toUpperCase();}const nm=node.querySelector('.name');if(nm&&d.display_name)nm.textContent=d.display_name;});}
+const icOriginalRenderChatList=renderChatList;
+renderChatList=function(){icOriginalRenderChatList();icRefreshHomeAvatars();};
+// Presence state is shared by all signed-in users on this topic. Refresh the peer line after sync/join/leave.
+const icOriginalUpdatePeerPresence=updatePeerPresence;
+updatePeerPresence=function(){if(!indianChatPeerId)return;const e=document.getElementById('peerPresenceLine');if(!e)return;if(isPeerOnline(indianChatPeerId)){e.textContent='🟢 Online';e.style.color='#b9f6d0';}else{e.textContent='Offline';e.style.color='#d7e1dd';}};
+// Refresh presence and last-seen on opening a conversation; realtime presence events update it afterward.
+const icOriginalLoadPeerProfile=loadPeerProfile;
+loadPeerProfile=async function(peer){await icOriginalLoadPeerProfile(peer);updatePeerPresence();};
+// A ban notice is shown only to the account whose own UID has an active suspension.
+async function icCheckMySuspension(){if(!indianChatSupabase||!indianChatCurrentUserId)return false;const {data,error}=await indianChatSupabase.from('ic_account_suspensions').select('user_id,expires_at').eq('user_id',indianChatCurrentUserId).maybeSingle();if(error){console.warn('Suspension check:',error.message);return false;}const active=!!data&&(!data.expires_at||new Date(data.expires_at).getTime()>Date.now());document.getElementById('icBanScreen')?.classList.toggle('open',active);if(active){document.getElementById('home').style.display='none';document.getElementById('chatView').style.display='none';}return active;}
+const icOriginalRestoreFinal=restoreIndianChatOAuthSession;
+restoreIndianChatOAuthSession=async function(){await icOriginalRestoreFinal();if(indianChatCurrentUserId){const banned=await icCheckMySuspension();if(!banned){await icSyncPublicProfile();await icRefreshHomeAvatars();}}};
+// Unban by expiring the row first (works with admin UPDATE RLS); fall back to DELETE if allowed.
+icAdminUnbanUser=async function(userId){if(!indianChatSupabase||!indianChatCurrentUserId||!userId){icAppToast('Admin login ya user ID nahi mili.');return;}if(!await icPeerConfirm('Unban user?','Is user ki suspension hata di jayegi.','Unban'))return;try{const {data:admin,error:ae}=await indianChatSupabase.from('profiles').select('is_admin').eq('user_id',indianChatCurrentUserId).maybeSingle();if(ae||!admin?.is_admin){icAppToast('Admin permission nahi hai.');return;}const {data,error}=await indianChatSupabase.from('ic_account_suspensions').update({expires_at:new Date(Date.now()-60000).toISOString()}).eq('user_id',userId).select('user_id');if(error){icAppToast('Unban nahi hua: '+error.message+' — admin UPDATE policy check karein.');return;}if(!data?.length){icAppToast('Ban record nahi mila.');return;}icAppToast('User ka ban hata diya gaya.');await openAdminComplaints(false);}catch(e){icAppToast('Unban error: '+(e.message||e));}};
+// Hide expired suspensions from the admin active-ban list.
+const icOriginalAdminPage=openAdminComplaints;
+openAdminComplaints=async function(showPage=true){await icOriginalAdminPage(showPage);const box=document.getElementById('icAdminBody');if(!box)return;box.querySelectorAll('.ic-safety-listrow').forEach(row=>{const t=row.textContent;const m=t.match(/Until (.+?) ·/);if(m&&new Date(m[1]).getTime()<=Date.now())row.remove();});};
+</script>
+
+
+<style id="ic-five-fixes-style">
+#icBanScreen{display:none;position:fixed;inset:0;z-index:500000;background:#101a18;color:#fff;align-items:center;justify-content:center;padding:28px;text-align:center}
+#icBanScreen.open{display:flex}
+#icBanScreen .ic-ban-card{width:100%;max-width:380px;background:#1d2b27;border:1px solid #40534c;border-radius:20px;padding:28px 22px}
+#icBanScreen .ic-ban-icon{font-size:48px;margin-bottom:12px}
+#icBanScreen h2{margin:0 0 12px;font-size:24px}
+#icBanScreen p{color:#d4dfda;line-height:1.55}
+#icBanScreen button{border:0;border-radius:22px;padding:12px 22px;background:#128c7e;color:white;font-weight:700;margin-top:12px}
+#icReplyBar{display:none;align-items:center;gap:12px;padding:9px 12px;background:#e7f3ee;border-left:4px solid #128c7e}
+#icReplyBar.show{display:flex}
+#icReplyBar .ic-reply-copy{min-width:0;flex:1}
+#icReplyText{font-size:13px;color:#52615d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#icReplyBar button{border:0;background:transparent;font-size:24px;color:#52615d}
+.ic-reply-preview{padding:6px 9px;margin:-2px 0 7px;border-left:3px solid #128c7e;background:#e9f3ef;color:#52615d;font-size:12px;border-radius:5px}
+#chatList .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+</style>
+<div id="icBanScreen" role="alert">
+ <div class="ic-ban-card"><div class="ic-ban-icon">🚫</div><h2>Account Suspended</h2>
+ <p>Your account has been banned by the administrator. You cannot send messages or use IndianChat until the suspension is removed.</p>
+ <button type="button" onclick="logoutIndianChat()">Logout</button></div>
+</div>
+
+</body></html>
