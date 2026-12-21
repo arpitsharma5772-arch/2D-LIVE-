@@ -1,1 +1,86 @@
+name: Build Android APK
 
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code download karo
+        uses: actions/checkout@v4
+
+      - name: Node setup
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Java setup
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Capacitor install
+        run: npm install
+
+      - name: Web files www folder mein rakho
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+
+      - name: Android project banao
+        run: npx cap add android
+
+      - name: Deep Link + Camera + Mic permission jodo
+        run: |
+          python3 - <<'PY'
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p, encoding="utf-8").read()
+
+          intent = '''
+                  <intent-filter>
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="indianchat" android:host="login-callback" />
+                  </intent-filter>
+              '''
+          assert "</activity>" in s, "activity tag nahi mila"
+          if 'android:scheme="indianchat"' not in s:
+              s = s.replace("</activity>", intent + "</activity>", 1)
+
+          if "android:launchMode" not in s:
+              s = s.replace('android:name=".MainActivity"',
+                            'android:name=".MainActivity" android:launchMode="singleTask"', 1)
+
+          perms = '''
+              <uses-permission android:name="android.permission.CAMERA" />
+              <uses-permission android:name="android.permission.RECORD_AUDIO" />
+              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+              <uses-feature android:name="android.hardware.camera" android:required="false" />
+              <uses-feature android:name="android.hardware.microphone" android:required="false" />
+          '''
+          if "android.permission.RECORD_AUDIO" not in s:
+              s = s.replace("</manifest>", perms + "</manifest>", 1)
+
+          open(p, "w", encoding="utf-8").write(s)
+          print(s)
+          PY
+
+      - name: Capacitor sync
+        run: npx cap sync android
+
+      - name: APK build karo
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: APK upload karo
+        uses: actions/upload-artifact@v4
+        with:
+          name: IndianChat-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
