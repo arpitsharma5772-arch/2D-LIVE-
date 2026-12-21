@@ -30,14 +30,14 @@ jobs:
       - name: Extract IndianChat project
         run: |
           unzip -q IndianChat-Android-Build.zip -d .
-          cd IndianChat-Android-Build
+          cd IndianChat-APK
           npm install
-          npx cap add android
+          
           npx cap sync android
 
       - name: Build APK
         run: |
-          cd IndianChat-Android-Build/android
+          cd IndianChat-APK/android
           chmod +x gradlew
           ./gradlew assembleDebug
 
