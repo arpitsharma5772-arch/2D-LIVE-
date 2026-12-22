@@ -149,6 +149,11 @@ jobs:
           sed -i -E "s/(compileSdkVersion|targetSdkVersion) *= *[0-9]+/\1 = 36/" android/variables.gradle
           grep -E "compileSdkVersion = 36" android/variables.gradle
           grep -E "targetSdkVersion = 36" android/variables.gradle
+          # API 36 ke liye naya Android Gradle Plugin aur Gradle chahiye
+          sed -i -E "s/(com\.android\.tools\.build:gradle:)[0-9.]+/\18.9.1/" android/build.gradle
+          sed -i -E "s/gradle-[0-9.]+-(all|bin)\.zip/gradle-8.11.1-all.zip/" android/gradle/wrapper/gradle-wrapper.properties
+          grep "com.android.tools.build:gradle:8.9.1" android/build.gradle
+          grep "gradle-8.11.1-all.zip" android/gradle/wrapper/gradle-wrapper.properties
 
       - name: Signed release APK aur AAB build karo
         working-directory: android
@@ -160,11 +165,15 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/indianchat.jks"
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" app/build.gradle
           chmod +x gradlew
-          ./gradlew assembleRelease bundleRelease \
-            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/indianchat.jks" \
-            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias=indianchat \
-            -Pandroid.injected.signing.key.password="$KEYSTORE_PASSWORD"
+          build() {
+            ./gradlew assembleRelease bundleRelease \
+              -Pandroid.injected.signing.store.file="$RUNNER_TEMP/indianchat.jks" \
+              -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+              -Pandroid.injected.signing.key.alias=indianchat \
+              -Pandroid.injected.signing.key.password="$KEYSTORE_PASSWORD"
+          }
+          # download fail ho to ek baar aur koshish
+          build || { echo "Dobara koshish..."; sleep 30; build; }
 
       - name: APK upload karo
         uses: actions/upload-artifact@v4
