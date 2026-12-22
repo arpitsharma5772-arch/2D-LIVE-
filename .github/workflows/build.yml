@@ -48,6 +48,22 @@ jobs:
                   super.onCreate(savedInstanceState);
                   getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
                   hideSystemBars();
+                  getBridge().getWebView().addJavascriptInterface(new SecureScreen(), "SecureScreen");
+              }
+
+              // Sirf is user ID ke liye screenshot / recording khulega
+              private class SecureScreen {
+                  @android.webkit.JavascriptInterface
+                  public void setUserId(String id) {
+                      final boolean allowed = id != null && id.replace("-", "").toUpperCase(java.util.Locale.ROOT).startsWith("DD33A8E5");
+                      runOnUiThread(() -> {
+                          if (allowed) {
+                              getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+                          } else {
+                              getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+                          }
+                      });
+                  }
               }
 
               @Override
