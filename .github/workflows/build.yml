@@ -49,6 +49,24 @@ jobs:
                   getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
                   hideSystemBars();
                   getBridge().getWebView().addJavascriptInterface(new SecureScreen(), "SecureScreen");
+                  fillWholeScreen();
+              }
+
+              // Camera notch / status bar wali jagah tak app failao
+              private void fillWholeScreen() {
+                  if (android.os.Build.VERSION.SDK_INT >= 28) {
+                      android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+                      lp.layoutInDisplayCutoutMode =
+                          android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                      getWindow().setAttributes(lp);
+                  }
+                  androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+                  androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(
+                      (android.view.View) getBridge().getWebView().getParent(), (v, insets) -> {
+                          int keyboard = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom;
+                          v.setPadding(0, 0, 0, keyboard);
+                          return androidx.core.view.WindowInsetsCompat.CONSUMED;
+                      });
               }
 
               // Sirf is user ID ke liye screenshot / recording khulega
