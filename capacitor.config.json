@@ -1,8 +1,1 @@
-{
-  "appId": "com.indianchat.app",
-  "appName": "IndianChat",
-  "webDir": "www",
-  "server": {
-    "androidScheme": "https"
-  }
-}
+{ "appId": "com.indianchat.app", "appName": "Vibely Live", "webDir": "www" }
