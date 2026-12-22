@@ -144,7 +144,13 @@ jobs:
       - name: Capacitor sync
         run: npx cap sync android
 
-      - name: Signed release APK build karo
+      - name: Android 16 (API 36) target karo
+        run: |
+          sed -i -E "s/(compileSdkVersion|targetSdkVersion) *= *[0-9]+/\1 = 36/" android/variables.gradle
+          grep -E "compileSdkVersion = 36" android/variables.gradle
+          grep -E "targetSdkVersion = 36" android/variables.gradle
+
+      - name: Signed release APK aur AAB build karo
         working-directory: android
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -154,7 +160,7 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/indianchat.jks"
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" app/build.gradle
           chmod +x gradlew
-          ./gradlew assembleRelease \
+          ./gradlew assembleRelease bundleRelease \
             -Pandroid.injected.signing.store.file="$RUNNER_TEMP/indianchat.jks" \
             -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias=indianchat \
@@ -165,5 +171,13 @@ jobs:
         with:
           name: IndianChat-APK
           path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: AAB upload karo (Play Store ke liye)
+        uses: actions/upload-artifact@v4
+        with:
+          name: IndianChat-AAB
+          path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
