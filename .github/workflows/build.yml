@@ -12,6 +12,14 @@ jobs:
       - name: Code download karo
         uses: actions/checkout@v4
 
+      - name: Icon files assets folder mein rakho aur appId check karo
+        run: |
+          mkdir -p assets
+          for f in icon-only icon-foreground icon-background splash splash-dark; do
+            if [ -f "$f.png" ]; then mv "$f.png" assets/; fi
+          done
+          grep -q '"com.indianchat.app"' capacitor.config.json || { echo "appId galat hai"; exit 1; }
+
       - name: Node setup
         uses: actions/setup-node@v4
         with:
@@ -177,7 +185,7 @@ jobs:
         run: |
           test -n "$KEYSTORE_BASE64" && test -n "$KEYSTORE_PASSWORD" || { echo "GitHub secrets nahi mile"; exit 1; }
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" app/build.gradle
+          sed -i "s/versionCode 1$/versionCode $((1000 + ${{ github.run_number }}))/" app/build.gradle
           chmod +x gradlew
           # key.alias purani keystore ke andar ka naam hai, ise mat badlo
           build() {
@@ -189,6 +197,14 @@ jobs:
           }
           # download fail ho to ek baar aur koshish
           build || { echo "Dobara koshish..."; sleep 30; build; }
+
+      - name: Android project upload karo
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-project
+          path: |
+            android
+            !android/**/build/**
 
       - name: APK upload karo
         uses: actions/upload-artifact@v4
