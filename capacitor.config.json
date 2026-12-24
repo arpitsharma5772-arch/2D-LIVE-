@@ -1,1 +1,5 @@
-{ "appId": "com.indianchat.app", "appName": "Vibely Live", "webDir": "www" }
+{
+  "appId": "com.indianchat.app",
+  "appName": "2D LIVE",
+  "webDir": "www"
+}
