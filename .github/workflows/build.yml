@@ -34,22 +34,23 @@ jobs:
       - name: Capacitor install
         run: npm install
 
-      - name: App ka naam Vibely Live rakho (appId nahi badalta)
+      - name: App ka naam 2D LIVE rakho (appId nahi badalta)
         run: |
           python3 - <<'PY'
           import glob, re
           files = glob.glob("capacitor.config.*")
           assert files, "capacitor.config file nahi mili"
           s = open(files[0], encoding="utf-8").read()
-          s, n = re.subn(r'''(["']?appName["']?\s*:\s*)(["'])[^"'\n]*\2''', r"\1\2Vibely Live\2", s)
-          assert n == 1, "appName nahi mila"
+          pattern = r'''(["']?appName["']?\s*:\s*)(["'])[^"'\n]*\2'''
+          s, n = re.subn(pattern, lambda m: m.group(1) + m.group(2) + "2D LIVE" + m.group(2), s)
+          assert n == 1, "appName nahi mila ya ek se zyada mila"
           open(files[0], "w", encoding="utf-8").write(s)
           print(s)
           PY
 
       - name: Web files www folder mein rakho
         run: |
-          grep -q "<title>Vibely Live" index.html || { echo "Purani index.html hai, nayi upload karo"; exit 1; }
+          grep -q '<title>2D LIVE' index.html || { echo "index.html mein 2D LIVE title nahi mila"; exit 1; }
           mkdir -p www
           cp index.html www/index.html
 
@@ -73,7 +74,6 @@ jobs:
                   fillWholeScreen();
               }
 
-              // Camera notch / status bar wali jagah tak app failao
               private void fillWholeScreen() {
                   if (android.os.Build.VERSION.SDK_INT >= 28) {
                       android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
@@ -90,7 +90,6 @@ jobs:
                       });
               }
 
-              // Sirf is user ID ke liye screenshot / recording khulega
               private class SecureScreen {
                   @android.webkit.JavascriptInterface
                   public void setUserId(String id) {
@@ -171,7 +170,6 @@ jobs:
           sed -i -E "s/(compileSdkVersion|targetSdkVersion) *= *[0-9]+/\1 = 36/" android/variables.gradle
           grep -E "compileSdkVersion = 36" android/variables.gradle
           grep -E "targetSdkVersion = 36" android/variables.gradle
-          # API 36 ke liye naya Android Gradle Plugin aur Gradle chahiye
           sed -i -E "s/(com\.android\.tools\.build:gradle:)[0-9.]+/\18.9.1/" android/build.gradle
           sed -i -E "s/gradle-[0-9.]+-(all|bin)\.zip/gradle-8.11.1-all.zip/" android/gradle/wrapper/gradle-wrapper.properties
           grep "com.android.tools.build:gradle:8.9.1" android/build.gradle
@@ -187,7 +185,6 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
           sed -i "s/versionCode 1$/versionCode $((1000 + ${{ github.run_number }}))/" app/build.gradle
           chmod +x gradlew
-          # key.alias purani keystore ke andar ka naam hai, ise mat badlo
           build() {
             ./gradlew assembleRelease bundleRelease \
               -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.jks" \
@@ -195,7 +192,6 @@ jobs:
               -Pandroid.injected.signing.key.alias=indianchat \
               -Pandroid.injected.signing.key.password="$KEYSTORE_PASSWORD"
           }
-          # download fail ho to ek baar aur koshish
           build || { echo "Dobara koshish..."; sleep 30; build; }
 
       - name: Android project upload karo
@@ -209,7 +205,7 @@ jobs:
       - name: APK upload karo
         uses: actions/upload-artifact@v4
         with:
-          name: VibelyLive-APK
+          name: 2D-LIVE-APK
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
@@ -217,7 +213,7 @@ jobs:
       - name: AAB upload karo (Play Store ke liye)
         uses: actions/upload-artifact@v4
         with:
-          name: VibelyLive-AAB
+          name: 2D-LIVE-AAB
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
