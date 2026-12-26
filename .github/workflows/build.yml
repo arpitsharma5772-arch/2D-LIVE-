@@ -53,6 +53,8 @@ jobs:
           grep -q '<title>2D LIVE' index.html || { echo "index.html mein 2D LIVE title nahi mila"; exit 1; }
           mkdir -p www
           cp index.html www/index.html
+          if [ -f sw.js ]; then cp sw.js www/sw.js; fi
+          if [ -d gifts ]; then cp -r gifts www/gifts; fi
 
       - name: Android project banao
         run: npx cap add android
@@ -68,6 +70,9 @@ jobs:
               @Override
               public void onCreate(android.os.Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+                  if (android.os.Build.VERSION.SDK_INT >= 33) {
+                      requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 101);
+                  }
                   getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
                   hideSystemBars();
                   getBridge().getWebView().addJavascriptInterface(new SecureScreen(), "SecureScreen");
@@ -129,7 +134,7 @@ jobs:
           npm install --no-save @capacitor/assets
           npx capacitor-assets generate --android
 
-      - name: Deep Link + Camera + Mic permission jodo
+      - name: Deep Link + Camera + Mic + Notification permission jodo
         run: |
           python3 - <<'PY'
           p = "android/app/src/main/AndroidManifest.xml"
@@ -158,6 +163,8 @@ jobs:
           '''
           if "android.permission.RECORD_AUDIO" not in s:
               s = s.replace("</manifest>", perms + "</manifest>", 1)
+          if "android.permission.POST_NOTIFICATIONS" not in s:
+              s = s.replace("</manifest>", '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>', 1)
           open(p, "w", encoding="utf-8").write(s)
           print(s)
           PY
