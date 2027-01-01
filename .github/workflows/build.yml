@@ -41,12 +41,15 @@ jobs:
       - name: Dependencies install karo
         run: npm install
 
-      - name: Web files check karo
+      - name: Web files www folder mein rakho
         run: |
-          test -d www || {
-            echo "www folder nahi mila"
-            exit 1
-          }
+          test -f index.html
+          mkdir -p www
+          cp -R assets www/
+          cp index.html www/
+          for f in privacy.html coming-soon.html data-rights.html sw.js; do
+            if [ -f "$f" ]; then cp "$f" www/; fi
+          done
 
       - name: Capacitor install aur sync
         run: |
