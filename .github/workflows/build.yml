@@ -1,226 +1,69 @@
-name: Build Android APK
+
+name: Build 2D LIVE APK
 
 on:
-  push:
-    branches: [main, master]
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Code download karo
         uses: actions/checkout@v4
 
-      - name: Icon files assets folder mein rakho aur appId check karo
-        run: |
-          mkdir -p assets
-          for f in icon-only icon-foreground icon-background splash splash-dark; do
-            if [ -f "$f.png" ]; then mv "$f.png" assets/; fi
-          done
-          grep -q '"com.indianchat.app"' capacitor.config.json || { echo "appId galat hai"; exit 1; }
-
       - name: Node setup
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Java setup
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '21'
 
-      - name: Capacitor install
+      - name: App ID check karo
+        run: |
+          node -e "
+          const fs = require('fs');
+          const config = JSON.parse(fs.readFileSync('capacitor.config.json','utf8'));
+          if (config.appId !== 'com.sharma.live2dapp') {
+            console.error('appId galat hai');
+            process.exit(1);
+          }
+          console.log('Package Name sahi hai');
+          "
+
+      - name: Dependencies install karo
         run: npm install
 
-      - name: App ka naam 2D LIVE rakho (appId nahi badalta)
+      - name: Web files check karo
         run: |
-          python3 - <<'PY'
-          import glob, re
-          files = glob.glob("capacitor.config.*")
-          assert files, "capacitor.config file nahi mili"
-          s = open(files[0], encoding="utf-8").read()
-          pattern = r'''(["']?appName["']?\s*:\s*)(["'])[^"'\n]*\2'''
-          s, n = re.subn(pattern, lambda m: m.group(1) + m.group(2) + "2D LIVE" + m.group(2), s)
-          assert n == 1, "appName nahi mila ya ek se zyada mila"
-          open(files[0], "w", encoding="utf-8").write(s)
-          print(s)
-          PY
-
-      - name: Web files www folder mein rakho
-        run: |
-          grep -q '<title>2D LIVE' index.html || { echo "index.html mein 2D LIVE title nahi mila"; exit 1; }
-          mkdir -p www
-          cp index.html www/index.html
-          if [ -f sw.js ]; then cp sw.js www/sw.js; fi
-          if [ -d gifts ]; then cp -r gifts www/gifts; fi
-
-      - name: Android project banao
-        run: npx cap add android
-
-      - name: Screenshot aur screen recording block karo
-        run: |
-          python3 - <<'PY'
-          import glob, re
-          files = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)
-          assert len(files) == 1, "MainActivity.java nahi mila"
-          s = open(files[0], encoding="utf-8").read()
-          body = """{
-              @Override
-              public void onCreate(android.os.Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  if (android.os.Build.VERSION.SDK_INT >= 33) {
-                      requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 101);
-                  }
-                  getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
-                  hideSystemBars();
-                  getBridge().getWebView().addJavascriptInterface(new SecureScreen(), "SecureScreen");
-                  fillWholeScreen();
-              }
-
-              private void fillWholeScreen() {
-                  if (android.os.Build.VERSION.SDK_INT >= 28) {
-                      android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
-                      lp.layoutInDisplayCutoutMode =
-                          android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-                      getWindow().setAttributes(lp);
-                  }
-                  androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-                  androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(
-                      (android.view.View) getBridge().getWebView().getParent(), (v, insets) -> {
-                          int keyboard = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom;
-                          v.setPadding(0, 0, 0, keyboard);
-                          return androidx.core.view.WindowInsetsCompat.CONSUMED;
-                      });
-              }
-
-              private class SecureScreen {
-                  @android.webkit.JavascriptInterface
-                  public void setUserId(String id) {
-                      final boolean allowed = id != null && id.replace("-", "").toUpperCase(java.util.Locale.ROOT).startsWith("DD33A8E5");
-                      runOnUiThread(() -> {
-                          if (allowed) {
-                              getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
-                          } else {
-                              getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
-                          }
-                      });
-                  }
-              }
-
-              @Override
-              public void onWindowFocusChanged(boolean hasFocus) {
-                  super.onWindowFocusChanged(hasFocus);
-                  if (hasFocus) hideSystemBars();
-              }
-
-              private void hideSystemBars() {
-                  androidx.core.view.WindowInsetsControllerCompat c =
-                      androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-                  c.setSystemBarsBehavior(
-                      androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-                  c.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars());
-              }
-          }"""
-          s, n = re.subn(r"(extends\s+BridgeActivity\s*)\{\s*\}", lambda m: m.group(1) + body, s)
-          assert n == 1, "MainActivity ka code badla hua hai"
-          open(files[0], "w", encoding="utf-8").write(s)
-          print(s)
-          PY
-
-      - name: App icon generate karo
-        run: |
-          npm install --no-save @capacitor/assets
-          npx capacitor-assets generate --android
-
-      - name: Deep Link + Camera + Mic + Notification permission jodo
-        run: |
-          python3 - <<'PY'
-          p = "android/app/src/main/AndroidManifest.xml"
-          s = open(p, encoding="utf-8").read()
-          assert "</activity>" in s, "activity tag nahi mila"
-          for scheme in ("indianchat", "vibelylive"):
-              if 'android:scheme="%s"' % scheme not in s:
-                  intent = '''
-                  <intent-filter>
-                      <action android:name="android.intent.action.VIEW" />
-                      <category android:name="android.intent.category.DEFAULT" />
-                      <category android:name="android.intent.category.BROWSABLE" />
-                      <data android:scheme="%s" android:host="login-callback" />
-                  </intent-filter>
-              ''' % scheme
-                  s = s.replace("</activity>", intent + "</activity>", 1)
-          if "android:launchMode" not in s:
-              s = s.replace('android:name=".MainActivity"',
-                            'android:name=".MainActivity" android:launchMode="singleTask"', 1)
-          perms = '''
-              <uses-permission android:name="android.permission.CAMERA" />
-              <uses-permission android:name="android.permission.RECORD_AUDIO" />
-              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-              <uses-feature android:name="android.hardware.camera" android:required="false" />
-              <uses-feature android:name="android.hardware.microphone" android:required="false" />
-          '''
-          if "android.permission.RECORD_AUDIO" not in s:
-              s = s.replace("</manifest>", perms + "</manifest>", 1)
-          if "android.permission.POST_NOTIFICATIONS" not in s:
-              s = s.replace("</manifest>", '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>', 1)
-          open(p, "w", encoding="utf-8").write(s)
-          print(s)
-          PY
-
-      - name: Capacitor sync
-        run: npx cap sync android
-
-      - name: Android 16 (API 36) target karo
-        run: |
-          sed -i -E "s/(compileSdkVersion|targetSdkVersion) *= *[0-9]+/\1 = 36/" android/variables.gradle
-          grep -E "compileSdkVersion = 36" android/variables.gradle
-          grep -E "targetSdkVersion = 36" android/variables.gradle
-          sed -i -E "s/(com\.android\.tools\.build:gradle:)[0-9.]+/\18.9.1/" android/build.gradle
-          sed -i -E "s/gradle-[0-9.]+-(all|bin)\.zip/gradle-8.11.1-all.zip/" android/gradle/wrapper/gradle-wrapper.properties
-          grep "com.android.tools.build:gradle:8.9.1" android/build.gradle
-          grep "gradle-8.11.1-all.zip" android/gradle/wrapper/gradle-wrapper.properties
-
-      - name: Signed release APK aur AAB build karo
-        working-directory: android
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: |
-          test -n "$KEYSTORE_BASE64" && test -n "$KEYSTORE_PASSWORD" || { echo "GitHub secrets nahi mile"; exit 1; }
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-          sed -i "s/versionCode 1$/versionCode $((1000 + ${{ github.run_number }}))/" app/build.gradle
-          chmod +x gradlew
-          build() {
-            ./gradlew assembleRelease bundleRelease \
-              -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.jks" \
-              -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
-              -Pandroid.injected.signing.key.alias=indianchat \
-              -Pandroid.injected.signing.key.password="$KEYSTORE_PASSWORD"
+          test -d www || {
+            echo "www folder nahi mila"
+            exit 1
           }
-          build || { echo "Dobara koshish..."; sleep 30; build; }
 
-      - name: Android project upload karo
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-project
-          path: |
-            android
-            !android/**/build/**
+      - name: Capacitor install aur sync
+        run: |
+          npm install @capacitor/core @capacitor/android
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Android project build karo
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
       - name: APK upload karo
         uses: actions/upload-artifact@v4
         with:
           name: 2D-LIVE-APK
-          path: android/app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: AAB upload karo (Play Store ke liye)
-        uses: actions/upload-artifact@v4
-        with:
-          name: 2D-LIVE-AAB
-          path: android/app/build/outputs/bundle/release/app-release.aab
-          if-no-files-found: error
-          retention-days: 14
+          path: android/app/build/outputs/apk/debug/app-debug.apk
