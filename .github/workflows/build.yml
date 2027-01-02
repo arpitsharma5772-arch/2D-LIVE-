@@ -58,6 +58,25 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Login deep link jodo
+        run: |
+          python3 - <<'PY'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p).read()
+          if 'android:scheme="indianchat"' not in s:
+              links = ''.join(
+                  '<intent-filter>'
+                  '<action android:name="android.intent.action.VIEW" />'
+                  '<category android:name="android.intent.category.DEFAULT" />'
+                  '<category android:name="android.intent.category.BROWSABLE" />'
+                  '<data android:scheme="%s" android:host="login-callback" />'
+                  '</intent-filter>\n' % x for x in ('indianchat', 'vibelylive'))
+              assert '</activity>' in s, 'MainActivity nahi mili'
+              s = s.replace('</activity>', links + '</activity>', 1)
+              open(p, 'w').write(s)
+          PY
+          grep -q 'android:scheme="indianchat"' android/app/src/main/AndroidManifest.xml
+
       - name: App icon banao
         run: |
           test -f assets/icon-only.png
