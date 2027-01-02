@@ -1,4 +1,3 @@
-
 name: Build 2D LIVE APK
 
 on:
@@ -58,6 +57,12 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
+
+      - name: App icon banao
+        run: |
+          test -f assets/logo.png
+          npm install -D @capacitor/assets
+          npx capacitor-assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#000000'
 
       - name: Android project build karo
         run: |
